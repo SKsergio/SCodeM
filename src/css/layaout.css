@@ -1,11 +1,18 @@
 @import url(./variables.css);
 
+/* el fondo del body se propaga a todo el lienzo: si algo no cubre la ventana se ve el tema, no blanco */
+body{
+    background-color: var(--color-primary);
+    transition: background-color .4s ease;
+}
+
 #app{
     display: grid;
     background: var(--color-primary);
-    grid-template-columns: var(--layaout-width) var(--columns-layaout);
-    grid-template-rows: var(--row-layout);
-    transition: all .4s ease;
+    /* columna 1: espacio reservado para el menú (.aside es fixed); columna 2: contenido */
+    grid-template-columns: var(--layaout-width) 1fr;
+    /* solo lo que debe animarse: 'all' animaba min-height (100dvh) al redimensionar y dejaba ver el fondo */
+    transition: grid-template-columns .4s ease, background-color .4s ease, color .4s ease;
     color: var(--color-text-content);
     font-family: var(--font-v2), system-ui, sans-serif;
 }
@@ -17,18 +24,10 @@
 #app main{
     display: grid;
     grid-column: 2 /-1;
-    grid-row: 1 /4;
 }
-#app header{
-    display: flex;
-    background: var(--color-black);
-    grid-column: 1 /-1;
-}
-/* Resposinve del layaot */
+/* Responsive del layout. 820px = MOBILE_BREAKPOINT en src/composables/useLayout.ts */
 @media(width<820px){
     #app main{
-        display: grid;
         grid-column: 1 /-1;
-        grid-row: 1 /4;
     }
 }

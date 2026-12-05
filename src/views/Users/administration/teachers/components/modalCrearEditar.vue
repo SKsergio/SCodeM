@@ -1,5 +1,5 @@
 <template>
-    <BaseModalComponent v-model="show" title="Register new teacher"
+    <BaseModalComponent v-model="show" :title="$t(props.teacherData ? 'modals.teacher.edit' : 'modals.teacher.create')"
         :custom-class="'modal-width-pt theme-modal-manager'">
         <CloseIcon class="icon_close" @click="closeModal" />
 

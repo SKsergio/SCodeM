@@ -1,5 +1,5 @@
 <template>
-    <BaseModalComponent v-model="show" :title="modalTitle" :custom-class="'modal-width-pt theme-modal-manager'">
+    <BaseModalComponent v-model="show" :title="$t(isEdit ? 'modals.period.edit' : 'modals.period.create')" :custom-class="'modal-width-pt theme-modal-manager'">
         <CloseIcon class="icon_close" @click="closeModal" />
 
         <div class="form_container">
@@ -177,7 +177,6 @@ const show = computed({
 
 const EMPTY = '—'
 const isEdit = computed(() => !!props.period?.id)
-const modalTitle = computed(() => isEdit.value ? 'Edit Period' : 'Register New Period')
 
 const courseOptions = computed(() =>
     isEdit.value ? props.courses : props.courses?.filter(c => c.status === StatusEnum.OPEN)

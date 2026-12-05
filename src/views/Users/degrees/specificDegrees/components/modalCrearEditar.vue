@@ -1,5 +1,5 @@
 <template>
-    <BaseModalComponent v-model="show" title="Register new Cycle" :custom-class="'modal-width-pt theme-modal-manager'">
+    <BaseModalComponent v-model="show" :title="$t(props.degreeDetail ? 'modals.cycle.edit' : 'modals.cycle.create')" :custom-class="'modal-width-pt theme-modal-manager'">
         <CloseIcon class="icon_close" @click="closeModal" />
 
         <div class="form_container">

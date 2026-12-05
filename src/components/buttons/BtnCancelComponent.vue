@@ -1,6 +1,7 @@
 <template>
-    <button type="button" class="btn_cancel" @click="mostrarAlerta()">Cancel
-        <CancelIcon></CancelIcon>
+    <button type="button" class="act-btn act-btn--ghost" @click="mostrarAlerta()">
+        <CancelIcon aria-hidden="true" />
+        {{ $t('buttons.cancel') }}
     </button>
 </template>
 
@@ -32,30 +33,3 @@
         })
     }
 </script>
-
-<style scoped>
-    .btn_cancel {
-        background: var(--color-cancel);
-        border-radius: 7px;
-        border: 2px solid var(--color-cancel);
-        padding: 8px 20px;
-        line-height: 20px;
-        cursor: pointer;
-        transition: all 0.3s;
-        color: #e2d2d5;
-        font-size: 15px;
-        font-weight: 500;
-        min-width: 50px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 5px;
-    }
-    .btn_cancel:hover {
-        box-shadow: none;
-        opacity: 80%;
-    }
-    .btn_cancel:hover {
-        background-color: var(--color-cancel);
-    }
-</style>

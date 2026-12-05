@@ -1,5 +1,5 @@
 <template>
-    <BaseModalComponent v-model="show" title="Crear registro" :custom-class="'modal-width theme-transparent'">
+    <BaseModalComponent v-model="show" :title="$t('modals.createRecord')" :custom-class="'modal-width theme-transparent'">
         <CloseIcon class="icon_close" @click="closeModal" />
 
         <form class="form" @submit.prevent="sendForm">

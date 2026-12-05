@@ -93,12 +93,16 @@ const close = () => emit('update:modelValue', false)
 }
 
 .modal_title {
+    margin: 0;
+    padding: 20px 64px 18px 30px; /* espacio a la derecha para .icon_close */
+    background-color: var(--color-third);
+    border-bottom: 1px solid var(--color-lines);
     font-family: var(--font-v1);
-    font-size: 20px;
-    font-weight: 600;
-    color: var(--color-lines);
-    font-size: 30px;
-    margin-bottom: 16px;
-    text-align: center;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: .2px;
+    line-height: 1.3;
+    color: var(--color-text-content);
+    text-align: left;
 }
 </style>

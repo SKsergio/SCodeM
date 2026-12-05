@@ -4,33 +4,20 @@
         <router-view class="container__view" />
     </main>
     <!-- menu container -->
-    <MenuComponent class="aside" v-model:isActiveSignal="isActive"></MenuComponent>
+    <MenuComponent class="aside"></MenuComponent>
     <!-- responsive boton -->
     <div class="menu">
-        <MenuBtnComponent @click.stop="hide_sickMenu()"></MenuBtnComponent>
+        <MenuBtnComponent :open="isMobileMenuOpen" @toggle="toggleMobileMenu"></MenuBtnComponent>
     </div>
 </template>
 
 <script setup lang="ts">
-    import {ref} from 'vue';
     import MenuBtnComponent from '@/components/buttons/MenuBtnComponent.vue';
     import MenuComponent from '@/components/templates/MenuComponent.vue';
-    import { useModalStore } from '@/store/CreateModel';
-    import { useAuth } from '@/composables/useAuth';
-    import { storeToRefs } from 'pinia'
+    import { useLayout } from '@/composables/useLayout';
 
-    //mostrar modales
-    const ModelManage =  useModalStore();
-    const {showModal} = storeToRefs(ModelManage)
-    const isActive = ref(false)
-    const { logout } = useAuth();
-
-    //menu
-    const hide_sickMenu = ()=>{
-        isActive.value = !isActive.value;
-    }
-
-
+    //menu móvil: el estado vive en useLayout (compartido con MenuComponent)
+    const { isMobileMenuOpen, toggleMobileMenu } = useLayout()
 </script>
 
 <style scoped>

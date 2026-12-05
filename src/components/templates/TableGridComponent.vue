@@ -79,6 +79,7 @@ defineProps<{
     padding: 12px 16px;
     border-bottom: 1px solid var(--color-lines); /* Línea divisoria entre filas */
     transition: background-color 0.2s ease; /* Hover suave */
+    font-variant-numeric: tabular-nums; /* notas y porcentajes alineados en columna */
 }
 
 .table-outline tbody tr:last-child td {

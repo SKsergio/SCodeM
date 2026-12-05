@@ -1,5 +1,5 @@
 <template>
-    <BaseModalComponent v-model="show" :title="modalTitle"
+    <BaseModalComponent v-model="show" :title="$t(isEdit ? 'modals.evaluation.edit' : 'modals.evaluation.create')"
         :custom-class="'modal-width-pt theme-modal-manager'">
         <CloseIcon class="icon_close" @click="closeModal" />
 
@@ -166,7 +166,6 @@ const show = computed({
 })
 
 const isEdit = computed(() => !!props.evaluation?.id)
-const modalTitle = computed(() => isEdit.value ? 'Edit Evaluation' : 'Register new Evaluation')
 
 const courseOptions = computed(() =>
     isEdit.value ? props.courses : props.courses?.filter(c => c.status === StatusEnum.OPEN)

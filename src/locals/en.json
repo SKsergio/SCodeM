@@ -18,12 +18,12 @@
       "EvaluationMagnament": "Evaluations",
       "PeriodMagnament": "Periods",
       "CourseMagnament": "Curses"
-
     }
   },
   "buttons": {
     "save": "Save",
     "cancel": "Cancel",
+    "clean": "Clear",
     "add": "New",
     "update": "Update",
     "delete": "Delete",
@@ -32,5 +32,45 @@
   "alerts": {
     "success": "Operation completed successfully",
     "error": "An unexpected error has occurred"
+  },
+  "modals": {
+    "createRecord": "Create record",
+    "gradesRecord": "Grades record",
+    "teacher": {
+      "create": "Register teacher",
+      "edit": "Edit teacher"
+    },
+    "student": {
+      "create": "Register student",
+      "edit": "Edit student"
+    },
+    "manager": {
+      "create": "Register guardian",
+      "edit": "Edit guardian",
+      "completeInfo": "Guardian full information"
+    },
+    "cycle": {
+      "create": "Register academic cycle",
+      "edit": "Edit academic cycle"
+    },
+    "course": {
+      "create": "Register course",
+      "edit": "Edit course"
+    },
+    "period": {
+      "create": "Register period",
+      "edit": "Edit period"
+    },
+    "evaluation": {
+      "create": "Register evaluation",
+      "edit": "Edit evaluation"
+    }
+  },
+  "pagination": {
+    "showing": "Showing {from}–{to} of {total}",
+    "empty": "No records",
+    "label": "Pagination",
+    "prev": "Previous page",
+    "next": "Next page"
   }
 }

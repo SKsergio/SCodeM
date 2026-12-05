@@ -1,17 +1,24 @@
 <template>
     <div class="hamburger">
-        <input class="checkbox" type="checkbox" />
+        <input class="checkbox" type="checkbox" aria-label="Menú" :checked="open" @change="emits('toggle')" />
         <svg fill="none" viewBox="0 0 50 50" height="50" width="50">
-            <path class="lineTop line" stroke-linecap="round" stroke-width="4" stroke="black" d="M6 11L44 11"></path>
-            <path stroke-linecap="round" stroke-width="4" stroke="black" d="M6 24H43" class="lineMid line"></path>
-            <path stroke-linecap="round" stroke-width="4" stroke="black" d="M6 37H43" class="lineBottom line"></path>
+            <path class="lineTop line" stroke-linecap="round" stroke-width="4" stroke="currentColor" d="M6 11L44 11"></path>
+            <path stroke-linecap="round" stroke-width="4" stroke="currentColor" d="M6 24H43" class="lineMid line"></path>
+            <path stroke-linecap="round" stroke-width="4" stroke="currentColor" d="M6 37H43" class="lineBottom line"></path>
         </svg>
     </div>
 </template>
 
+<script setup lang="ts">
+    // estado controlado por el padre (useLayout), así la X se sincroniza si el menú se cierra solo
+    defineProps<{ open: boolean }>()
+    const emits = defineEmits<{ (e: 'toggle'): void }>()
+</script>
+
 
 <style scoped>
 .hamburger {
+    color: var(--color-text-content);
     height: 50px;
     width: 50px;
     transform: 0.2s;
@@ -29,7 +36,7 @@
 .line {
     transition: 0.5s;
     stroke-width: 6px;
-    stroke: black;
+    stroke: currentColor;
 }
 
 .lineTop {
@@ -47,7 +54,7 @@
 }
 
 .hamburger .checkbox:checked+svg .line {
-    stroke: crimson;
+    stroke: var(--color-accent);
 }
 
 .hamburger .checkbox:checked+svg .lineTop {

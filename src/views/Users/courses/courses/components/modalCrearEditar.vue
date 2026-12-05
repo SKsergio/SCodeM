@@ -1,5 +1,5 @@
 <template>
-    <BaseModalComponent v-model="show" :title="modalTitle" :custom-class="'modal-width-pt theme-modal-manager'">
+    <BaseModalComponent v-model="show" :title="$t(isEdit ? 'modals.course.edit' : 'modals.course.create')" :custom-class="'modal-width-pt theme-modal-manager'">
         <CloseIcon class="icon_close" @click="closeModal" />
 
         <div class="form_container course_form">
@@ -165,7 +165,6 @@ const show = computed({
 
 const EMPTY = '—'
 const isEdit = computed(() => !!props.course?.id)
-const modalTitle = computed(() => isEdit.value ? 'Edit Course' : 'Register New Course')
 
 //INICIALIZACIONES
 const getInitialCourse = (): CourseRequest => ({

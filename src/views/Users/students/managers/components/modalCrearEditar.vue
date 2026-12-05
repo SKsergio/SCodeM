@@ -1,5 +1,5 @@
 <template>
-    <BaseModalComponent v-model="show" title="Nuevo registro de Encargado"
+    <BaseModalComponent v-model="show" :title="$t(props.managerData ? 'modals.manager.edit' : 'modals.manager.create')"
         :custom-class="'modal-width-pt theme-modal-manager'">
         <CloseIcon class="icon_close" @click="closeModal" />
 

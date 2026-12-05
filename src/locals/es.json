@@ -32,5 +32,45 @@
   "alerts": {
     "success": "Operación completada con éxito",
     "error": "Ha ocurrido un error inesperado"
+  },
+  "modals": {
+    "createRecord": "Crear registro",
+    "gradesRecord": "Registro de notas",
+    "teacher": {
+      "create": "Registrar maestro",
+      "edit": "Editar maestro"
+    },
+    "student": {
+      "create": "Registrar estudiante",
+      "edit": "Editar estudiante"
+    },
+    "manager": {
+      "create": "Registrar encargado",
+      "edit": "Editar encargado",
+      "completeInfo": "Información completa del encargado"
+    },
+    "cycle": {
+      "create": "Registrar ciclo académico",
+      "edit": "Editar ciclo académico"
+    },
+    "course": {
+      "create": "Registrar curso",
+      "edit": "Editar curso"
+    },
+    "period": {
+      "create": "Registrar periodo",
+      "edit": "Editar periodo"
+    },
+    "evaluation": {
+      "create": "Registrar evaluación",
+      "edit": "Editar evaluación"
+    }
+  },
+  "pagination": {
+    "showing": "Mostrando {from}–{to} de {total}",
+    "empty": "Sin registros",
+    "label": "Paginación",
+    "prev": "Página anterior",
+    "next": "Página siguiente"
   }
 }

@@ -238,7 +238,7 @@ Institucional y elegante, con el ámbar como toque cálido. La más segura para 
 }
 ```
 
-### Opción D: Pizarra + teal (aplicada actualmente)
+### Opción D: Pizarra + teal (modo claro anterior)
 
 Surge de las pruebas de A, B y C. Conserva el verde azulado que gustó en el modo oscuro de la opción A, pero sobre grises azulados (pizarra) en lugar de verdes. Usa el mismo color de marca en ambos modos, así que la app se reconoce igual en claro y en oscuro.
 
@@ -286,6 +286,28 @@ Paleta de referencia externa: azules medianoche suaves y grises entintados, con 
 | Acento cálido: cobre apagado (sugerido por la paleta, para alertas) | `--color-accent` | `#C7865B` |
 
 Es una paleta casi monocromática: la marca (`#2F3E56`) es un azul grisáceo, no un color saturado. El tono más claro se reserva para el texto y los datos clave, y el cobre se usa solo como acento puntual.
+
+### Opción G: Galería / archivo (modo claro aplicado actualmente)
+
+Paleta elegante y apagada: piedra, papel de archivo y luz suave de galería (`#F7F5F0`, `#E7E2D7`, `#D6CFC2`, `#C9D2D6`, `#B8C3C9`). Como todos esos tonos son claros, la marca es un pizarra tinta (`#2F3B42`) derivado del gris azulado de la paleta, con texto casi negro y un único acento metálico (bronce).
+
+| Rol | Variable | Valor |
+|---|---|---|
+| Fondo (papel) | `--color-primary` | `#F7F5F0` |
+| Menú e inputs | `--color-menu` | `#FCFBF8` |
+| Tarjetas | `--color-third` | `#FDFCFA` |
+| Superficie secundaria | `--color-sixth` | `#EFEBE3` |
+| Hover menú, cabecera de tarjeta, líneas | `--color-text-hover`, `--color-header-card`, `--color-lines` | `#E7E2D7` |
+| Bordes de inputs, scroll | `--color-seccundary`, `--scroll-color` | `#D6CFC2` |
+| Hover de tabla, scroll hover | `--table-hover`, `--scroll-color-hover` | `#B8C3C9` (22 %) / `#B8C3C9` |
+| Marca (encabezados, tabla, botones) | `--color-fourth`, `--color-fifth` | `#2F3B42` |
+| Marca secundaria (degradados) | `--color-seventh` | `#4A5A63` |
+| Bronce (foco, enlaces) | `--color-eight` | `#7E6038` |
+| Acento latón | `--color-accent` | `#A8804F` |
+| Texto | `--color-text-content` | `#23272A` |
+| Texto secundario | `--color-text1` | `#5F6468` |
+
+Contrastes: blanco sobre `#2F3B42` ≈ 11.5:1; bronce `#7E6038` sobre el fondo ≈ 5.3:1; texto secundario sobre el fondo ≈ 5.6:1.
 
 ## 4. Corrección común a todas las opciones
 

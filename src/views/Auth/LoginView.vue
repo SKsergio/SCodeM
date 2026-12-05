@@ -78,6 +78,7 @@
 </template>
 
 <script setup lang="ts">
+import { useLayout } from '@/composables/useLayout';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuth } from '@/composables/useAuth';
@@ -105,11 +106,8 @@ const errorMessage = ref('');
 
 const canSubmit = computed(() => form.value.email !== '' && form.value.password !== '');
 
-const isDark = ref(document.body.classList.contains('dark_mode'));
-const toggleTheme = () => {
-    isDark.value = !isDark.value;
-    document.body.classList.toggle('dark_mode', isDark.value);
-};
+// tema compartido con el menú y guardado en localStorage (useLayout)
+const { isDark, toggleTheme } = useLayout();
 
 const handleLogin = async () => {
     if (!canSubmit.value || loading.value) return;

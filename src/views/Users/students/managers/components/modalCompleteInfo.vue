@@ -1,5 +1,5 @@
 <template>
-    <BaseModalComponent v-model="show" title="Iformación Completa"
+    <BaseModalComponent v-model="show" :title="$t('modals.manager.completeInfo')"
         :custom-class="'modal-width-pt theme-modal-manager'">
         <CloseIcon class="icon_close" @click="closeModal" />
 

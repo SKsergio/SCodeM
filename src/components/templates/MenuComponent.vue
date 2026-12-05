@@ -1,9 +1,9 @@
 <template>
-    <div class="menu_bar" ref="sidebar" :class="{ 'hidden_menu': isActive }">
+    <div class="menu_bar" :class="{ 'hidden_menu': isMenuHidden, 'mini_barra': isMiniMenu }">
         <!-- first section -->
         <div class="name_institution">
-            <logoComponent alt="logo maestro" class="icon_main_menu" @click="sickMenu"></logoComponent>
-            <span class="name_span" :class="{ 'hide_sick': Sicked }">Instituto Nuevo</span>
+            <logoComponent alt="logo maestro" class="icon_main_menu" @click="toggleCollapsed"></logoComponent>
+            <span class="name_span" :class="{ 'hide_sick': isMiniMenu }">Instituto Nuevo</span>
         </div>
 
         <!-- navegation menu -->
@@ -30,7 +30,7 @@
 
                 <div class="switch_container">
                     <label class="switch">
-                        <input type="checkbox" v-model="isChecked">
+                        <input type="checkbox" v-model="isDark">
                         <span class="slider"></span>
                     </label>
                 </div>
@@ -57,21 +57,21 @@
 </template>
 
 <script setup lang="ts">
-import { watch, ref, type Ref, onUnmounted, onMounted } from 'vue'; //importando componentes de vue
+import { watch, ref, type Ref, onMounted } from 'vue'; //importando componentes de vue
 import MoonIcon from '~icons/ri/moon-fill'
 import logoComponent from '../generics/logoComponent.vue'; //importando el logo
 import OptionMenuComponent from '../buttons/OptionMenuComponent.vue'; //importando el componente de items del Menu
 import { menuItems } from '@/utils/Menu' //importando la estructura del menu
 import { type MenuItems } from '@/interfaces/templates/MenuInterFace';
 import { useAuth } from '@/composables/useAuth';
+import { useLayout } from '@/composables/useLayout';
 import { type userTenantSummaryDTO } from '@/interfaces/templates/TenantInterface.js';
 import Multiselect from '@vueform/multiselect';
 import '@vueform/multiselect/themes/default.css';
 
 //variables and consts
-const sidebar: Ref<HTMLElement | null> = ref(null)//manejando tipos del DOM con ts
-let isActive: Ref<boolean> = ref(false)//tipando un boolenado con vue and ts
-let Sicked: Ref<boolean> = ref(false)
+// estado del layout (tema, menú mini, menú móvil): vive en useLayout
+const { isDark, isMiniMenu, isMenuHidden, toggleCollapsed } = useLayout()
 const items = ref<MenuItems[]>([]) //tipadno el array de los items del Menu
 const { logout, currentUser, switchTenant, currentTenantId, getTenantByUser } = useAuth();
 
@@ -79,18 +79,6 @@ const tenantsAvailable = ref<userTenantSummaryDTO[]>([]);
 //tenants
 const targetTenant: Ref<number> = ref(currentTenantId.value ?? 0);
 
-// Emitir eventos al padre
-const emit = defineEmits(['update:isActiveSignal']);
-
-//definiendo los props
-const props = defineProps<{
-    isActiveSignal: boolean
-}>()
-
-// chequear los cambios que puedan surgir en el padre
-watch(() => props.isActiveSignal, (newVal: boolean) => {
-    isActive.value = newVal
-})
 
 
 //chequear cambio de tenant
@@ -100,16 +88,6 @@ watch(() => targetTenant.value, async (newVal: number) => {
     }
 })
 
-// Estado del ancho de la ventana
-const windowWidth = ref(window.innerWidth);
-
-const updateMenuState = () => {
-    windowWidth.value = window.innerWidth;
-    isActive.value = windowWidth.value < 820;
-
-    emit('update:isActiveSignal', isActive.value);
-};
-
 // Agregar el evento cuando se monta el componente
 onMounted(async () => {
     items.value = menuItems.filter(item =>
@@ -118,31 +96,7 @@ onMounted(async () => {
 
     //obetener todos los tenants
     tenantsAvailable.value = await getTenantByUser()
-    window.addEventListener('resize', updateMenuState);
-    updateMenuState();
 });
-
-// Remover el evento cuando el componente se destruye
-onUnmounted(() => {
-    window.removeEventListener('resize', updateMenuState);
-});
-
-let bodyElement = document.body;
-
-
-//function to use in the Botton
-const sickMenu = () => {
-    sidebar.value?.classList.toggle('mini_barra');
-    Sicked.value = !Sicked.value
-    bodyElement.classList.toggle('responsive_mode')
-};
-
-//cambiar a modoOscuro
-// Se inicializa desde <body> para quedar sincronizado si el tema se cambió en el login
-const isChecked = ref<boolean>(bodyElement.classList.contains('dark_mode'));
-watch(isChecked, (newVal) => {
-    bodyElement.classList.toggle('dark_mode', newVal)
-})
 
 </script>
 

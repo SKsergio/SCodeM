@@ -1,6 +1,7 @@
 <template>
-    <button class="btn_save" @click="emits('save_click')">Save
-        <SaveIcon></SaveIcon>
+    <button type="button" class="act-btn act-btn--main" @click="emits('save_click')">
+        <SaveIcon aria-hidden="true" />
+        {{ $t('buttons.save') }}
     </button>
 </template>
 
@@ -10,26 +11,3 @@
         (e:'save_click'):void
     }>()
 </script>
-
-<style scoped>
-    .btn_save {
-        background: var(--color-save);
-        border-radius: 4px;
-        border: 2px solid var(--color-save);
-        padding:8px 20px;
-        line-height: 20px;
-        cursor: pointer;
-        transition: all 0.3s;
-        color: white;
-        font-size: 15px;
-        font-weight: 500;
-        min-width: 50px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-    }
-    .btn_save:hover {
-        opacity: 80%;
-    }
-</style>
