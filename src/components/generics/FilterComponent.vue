@@ -102,8 +102,8 @@ const aplicarFiltros = () => {
     flex: 1 1 200px;
 }
 
-.datepicker_st input {
+.datepicker_st :deep(input) {
     background-color: transparent;
-    color: wheat;
+    color: var(--color-text-content);
 }
 </style>

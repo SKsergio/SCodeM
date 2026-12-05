@@ -196,33 +196,7 @@
     }
 </script>
 
-<style>
-body.manager-students-ms-theme {
-    --ms-bg: var(--color-primary);
-    --ms-font-color: #ffffff;
-    --ms-border-color: #3f4041;
-    --ms-border-width: 1px;
-    --ms-radius: 6px;
-
-    --ms-ring-width: 1px;
-    --ms-ring-color: #3b82f6;
-
-    --ms-dropdown-bg: var(--color-sixth);
-    --ms-dropdown-border-color: #3f4041;
-
-    --ms-option-color: #ffffff;
-
-    --ms-option-bg-pointed: var(--color-fourth);
-    --ms-option-color-pointed: #ffffff;
-
-    --ms-option-bg-selected: #3b82f6;
-    --ms-option-color-selected: var(--color-lines);
-
-    --ms-caret-color: #ffffff;
-    --ms-clear-color: #ffffff;
-    --ms-spinner-color: #3b82f6;
-}
-</style>
+<!-- Los colores de body.manager-students-ms-theme están en css/globalClases.css junto a .custom-select-modal -->
 
 <style scoped>
 .slide__container {

@@ -49,6 +49,7 @@ const internalPage = computed({
 .btn-page {
     border: 1px solid var(--color-fifth);
     background: var(--color-text-hover);
+    color: var(--color-text-content);
     padding: 8px 12px;
     cursor: pointer;
     border-radius: 6px;
@@ -56,6 +57,6 @@ const internalPage = computed({
 
 .active-page {
     background: var(--color-fourth);
-    color: white;
+    color: var(--color-on-brand);
 }
 </style>

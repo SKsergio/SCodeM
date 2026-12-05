@@ -328,9 +328,9 @@
 }
 
 .picker {
-    --dp-text-color: #ffffff;
-    --dp-border-color: #3f4041;
-    --dp-border-color-hover: #3b82f6;
+    --dp-text-color: var(--color-text-content);
+    --dp-border-color: var(--color-lines);
+    --dp-border-color-hover: var(--color-eight);
     --dp-border-radius: 6px;
 }
 

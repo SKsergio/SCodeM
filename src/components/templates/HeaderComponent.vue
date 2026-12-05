@@ -62,7 +62,7 @@ const clickModalOpen = () => {
         font-weight: 400;
         font-size: 2.9rem;
         font-style: normal;
-        color: rgb(236, 232, 225);
+        color: var(--color-on-brand);
         margin-left: 40px;
     }
 }

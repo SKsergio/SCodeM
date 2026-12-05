@@ -405,36 +405,44 @@
     justify-content: flex-end;
 }
 
-/* custom de selects */
-.custom-select-modal{
+/* custom de selects (@vueform/multiselect): todo sale de variables.css */
+.custom-select-modal,
+body.manager-students-ms-theme {
     /* El input principal */
     --ms-bg: var(--color-primary);
-    --ms-font-color: #ffffff;
-    --ms-border-color: #3f4041;
+    --ms-font-color: var(--color-text-content);
+    --ms-placeholder-color: var(--color-text1);
+    --ms-border-color: var(--color-lines);
     --ms-border-width: 1px;
-    --ms-radius: 6px;
-    
-    --ms-ring-width: 1px;
-    --ms-ring-color: #3b82f6; 
-    
-    --ms-dropdown-bg: var(--color-sixth); /* Fondo oscuro del menú */
-    --ms-dropdown-border-color: #3f4041;
-    
-    /* Las opciones por defecto */
-    --ms-option-color: #ffffff;
-    
-    /* Cuando pasas el mouse sobre una opción (Hover) */
-    --ms-option-bg-pointed: var(--color-fourth); /* O un color más claro */
-    --ms-option-color-pointed: #ffffff;
-    
-    /* La opción que ya está seleccionada */
-    --ms-option-bg-selected: #3b82f6;
-    --ms-option-color-selected: var(--color-lines);
-    
-    /* Iconos (flechita y la 'x' para limpiar) */
-    --ms-caret-color: #ffffff;
-    --ms-clear-color: #ffffff;
-    --ms-spinner-color: #3b82f6;
+    --ms-radius: 8px;
+
+    /* Foco */
+    --ms-ring-width: 3px;
+    --ms-ring-color: color-mix(in srgb, var(--color-eight) 25%, transparent);
+
+    /* Menú desplegable */
+    --ms-dropdown-bg: var(--color-third);
+    --ms-dropdown-border-color: var(--color-lines);
+    --ms-dropdown-radius: 8px;
+
+    /* Opciones */
+    --ms-option-color: var(--color-text-content);
+    --ms-option-bg-pointed: color-mix(in srgb, var(--color-eight) 14%, transparent);
+    --ms-option-color-pointed: var(--color-text-content);
+    --ms-option-bg-selected: var(--color-fourth);
+    --ms-option-color-selected: var(--color-on-brand);
+    --ms-option-bg-selected-pointed: var(--color-seventh);
+    --ms-option-color-selected-pointed: var(--color-on-brand);
+    --ms-empty-color: var(--color-text1);
+
+    /* Tags (modo múltiple) */
+    --ms-tag-bg: var(--color-fourth);
+    --ms-tag-color: var(--color-on-brand);
+
+    /* Iconos (flechita, 'x' para limpiar y spinner) */
+    --ms-caret-color: var(--color-text1);
+    --ms-clear-color: var(--color-text1);
+    --ms-spinner-color: var(--color-eight);
 }
 
 /* CONTENEDOR PRINCIPAL: Layout de 2 columnas */
@@ -519,4 +527,27 @@
 .has-tooltip:focus-visible::after {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
+}
+/* Tema de @vuepic/vue-datepicker: toma los colores de variables.css en ambos modos */
+body .dp__theme_light,
+body .dp__theme_dark {
+    --dp-background-color: var(--color-primary);
+    --dp-text-color: var(--color-text-content);
+    --dp-hover-color: var(--color-text-hover);
+    --dp-hover-text-color: var(--color-text-content);
+    --dp-hover-icon-color: var(--color-text1);
+    --dp-primary-color: var(--color-fourth);
+    --dp-primary-text-color: var(--color-on-brand);
+    --dp-secondary-color: var(--color-text1);
+    --dp-border-color: var(--color-lines);
+    --dp-menu-border-color: var(--color-lines);
+    --dp-border-color-hover: var(--color-eight);
+    --dp-border-color-focus: var(--color-eight);
+    --dp-icon-color: var(--color-text1);
+    --dp-disabled-color: var(--color-sixth);
+    --dp-disabled-color-text: var(--color-text1);
+    --dp-highlight-color: color-mix(in srgb, var(--color-eight) 12%, transparent);
+    --dp-scroll-bar-background: var(--color-sixth);
+    --dp-scroll-bar-color: var(--scroll-color-hover);
+    --dp-font-family: var(--font-v2), system-ui, sans-serif;
 }

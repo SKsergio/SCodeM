@@ -52,20 +52,20 @@ defineProps<{
     width: 100%;
     font-size: 14px;
     font-family: var(--font-v2, sans-serif);
-    background-color: var(--color-sixth);
-    color: #ffffff;
+    background-color: var(--color-third);
+    color: var(--color-text-content);
     border-collapse: separate; 
     border-spacing: 0;
-    border: 1px solid var(--color-fourth);
+    border: 1px solid var(--color-lines);
     border-radius: 12px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); 
+    box-shadow: var(--color-shadows);
     overflow: hidden;
 }
 
 /* Encabezados */
 .table-outline thead th {
     background-color: var(--color-fourth);
-    color: var(--color-text-line);
+    color: var(--color-on-brand);
     padding: 14px 16px;
     text-align: left;
     font-weight: 600;
@@ -77,7 +77,7 @@ defineProps<{
 
 .table-outline tbody td {
     padding: 12px 16px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05); /* Línea divisoria muy suave entre filas */
+    border-bottom: 1px solid var(--color-lines); /* Línea divisoria entre filas */
     transition: background-color 0.2s ease; /* Hover suave */
 }
 
@@ -105,14 +105,14 @@ defineProps<{
 .no_content h1 {
     font-size: 16px;
     font-weight: 500;
-    color: #a0a0a0; /* Texto grisáceo para no ser tan agresivo */
+    color: var(--color-text1); /* Texto secundario para no ser tan agresivo */
     margin-bottom: 20px;
     text-align: center;
 }
 
 .no_content img {
     max-width: 200px;
-    opacity: 0.6; /* Un poco de opacidad para encajar en el tema oscuro */
+    opacity: 0.6; /* Un poco de opacidad para no competir con el contenido */
     filter: grayscale(30%);
 }
 

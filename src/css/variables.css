@@ -1,15 +1,18 @@
-@import url('https://fonts.googleapis.com/css2?family=Cabin+Sketch:wght@400;700&family=Coming+Soon&family=Inter:opsz@14..32&family=Montserrat:ital,wght@0,500;1,500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cabin+Sketch:wght@400;700&family=Coming+Soon&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 :root{
+    /* Paleta: modo claro Pizarra + teal (opción D), modo oscuro Medianoche editorial (opción F). Ver documentation/paletas-de-color.md */
     /* colores */
-    --color-primary: #fafafa;
-    --color-menu: #E9ECF1;
-    --color-third: #F4F5F9;
-    --color-fourth: #0a7464;
-    --color-seccundary: #939596;
-    --color-fifth: #52707f;
-    --color-sixth: #b3c4bf;
-    --color-seventh:#49746D;
-    --color-eight:#4CB1A1;
+    --color-primary: #F4F6F8;
+    --color-menu: #FFFFFF;
+    --color-third: #FFFFFF;
+    --color-fourth: #0F5F5A;
+    --color-seccundary: #CBD5DF;
+    --color-fifth: #0F5F5A;
+    --color-sixth: #EEF2F5;
+    --color-seventh: #134E4A;
+    --color-eight: #0F766E;
+    --color-accent: #FF6B4A;
+    --color-on-brand: #FFFFFF; /* texto sobre --color-fourth / --color-eight */
 
     /*btn asction colors*/ 
     --color-cancel:#8f1439;
@@ -20,32 +23,33 @@
     --color-clear: #307460;
     --color-find:#1265c4;
 
-    --table-hover: #0f81701f;   
+    --table-hover: rgb(15 118 110 / .07);   
 
     /* text colors */
     --color-black-text: rgb(24, 23, 23);
-    --color-text1: rgb(134, 136, 144);
-    --color-text-hover: rgb(219, 218, 218);
-    --color-lines: rgb(146 153 153);
-    --color-text-content: #111111;
+    --color-text1: #526173;
+    --color-text-hover: #E9EEF2;
+    --color-lines: #DDE3E9;
+    --color-text-content: #1E293B;
+    --color-text-line: #1E293B;
 
-    --inputs--colors:rgba(20, 11, 11, 0.904);
+    --inputs--colors: #1E293B;
 
     /* card colors */
-    --color-header-card: #dcdfe9;
+    --color-header-card: #EEF2F5;
 
 
     /* shadows */
-    --color-shadows: rgba(15, 15, 15, 0.5) 5px 10px 17px;
+    --color-shadows: 0 8px 24px -12px rgb(30 41 59 / .18);
     
     /* scrolls colors */
-    --scroll-color:rgb(192,192,192);
-    --scroll-color-hover:rgb(134,134,134);
+    --scroll-color: #CBD5DF;
+    --scroll-color-hover: #94A3B8;
 
 
     /* fonts */
-    --font-v1:"Montserrat";
-    --font-v2:"Inter";
+    --font-v1: "Plus Jakarta Sans";
+    --font-v2: "Plus Jakarta Sans";
     --font-decoration1:"Cabin Sketch";
     --font-decoration2:"Coming Soon";
 
@@ -74,32 +78,32 @@
 }
 .dark_mode{
     /* colores */
-    /* --color-primary: #141414;0B0F1A */
     --color-primary: #0B0F1A;
-    --color-menu: #181e2b;
-    --color-third: #101B2D;
-    --color-fourth: #1f2042;
-    --color-seccundary: #3f4041;
-    --color-fifth:#0B0F1A;
-    --color-seventh: #302f2f;
-    --color-sixth: #161b2b;
-    --color-eight:#595FEB;
+    --color-menu: #111A2E;
+    --color-third: #111A2E;
+    --color-fourth: #2F3E56;
+    --color-seccundary: #2F3E56;
+    --color-fifth: #111A2E;
+    --color-seventh: #1B2A41;
+    --color-sixth: #162238;
+    --color-eight: #C8D3E0;
+    --color-accent: #C7865B;
 
     /* text colors */
-    --color-black-text: rgb(24, 23, 23);
-    --color-text1: rgb(255, 255, 255);
-    --color-text-hover: hsl(203, 11%, 14%);
-    --color-lines: #4d4964;
-    --color-text-content: #fafafa;
-    --color-text-line: rgb(217, 231, 247);
+    --color-black-text: #C8D3E0;
+    --color-text1: #8391A7;
+    --color-text-hover: #1B2A41;
+    --color-lines: #263449;
+    --color-text-content: #C8D3E0;
+    --color-text-line: #E6ECF3;
 
-    --inputs--colors:rgba(224, 228, 241, 0.904);
+    --inputs--colors: #C8D3E0;
 
     /*table colors*/
-    --table-hover: #2b2b3a;
+    --table-hover: rgb(200 211 224 / .05);
 
     /* header card */
-    --color-header-card: #293043;
+    --color-header-card: #1B2A41;
 
     /*btn asction colors*/ 
     --color-delete:#431E25;
@@ -110,10 +114,10 @@
     --color-clear: #307460;
 
     /* sahdows */
-    --color-shadows: #0c0c0c;
+    --color-shadows: 0 8px 24px -12px rgb(0 0 0 / .6);
     /* scrollbar colors */
-    --scroll-color:rgb(68,69,74);
-    --scroll-color-hover:rgb(85,85,85);
+    --scroll-color: #1B2A41;
+    --scroll-color-hover: #2F3E56;
 
 
     /* modales */
@@ -126,13 +130,13 @@
 
     /* botones */
     --btn-primary: #4f46e5;
-    --btn-primary-soft: #0B0F1A;
+    --btn-primary-soft: rgb(79 70 229 / .15);
     --btn-danger: #dc2626;
-    --btn-danger-soft: #0B0F1A;
+    --btn-danger-soft: rgb(220 38 38 / .15);
     --btn-warning: #d97706;
-    --btn-warning-soft: #0B0F1A;
+    --btn-warning-soft: rgb(217 119 6 / .15);
     --btn-success: #16a34a;
-    --btn-success-soft: #0B0F1A;
+    --btn-success-soft: rgb(22 163 74 / .15);
     --btn-radius: 6px;
 
 }

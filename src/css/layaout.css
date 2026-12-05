@@ -7,6 +7,7 @@
     grid-template-rows: var(--row-layout);
     transition: all .4s ease;
     color: var(--color-text-content);
+    font-family: var(--font-v2), system-ui, sans-serif;
 }
 #app .aside{
     position: fixed;

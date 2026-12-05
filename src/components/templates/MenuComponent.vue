@@ -138,9 +138,10 @@ const sickMenu = () => {
 };
 
 //cambiar a modoOscuro
-const isChecked = ref<boolean>(false);
-watch(isChecked, (newVal, OldVal) => {
-    bodyElement.classList.toggle('dark_mode')
+// Se inicializa desde <body> para quedar sincronizado si el tema se cambió en el login
+const isChecked = ref<boolean>(bodyElement.classList.contains('dark_mode'));
+watch(isChecked, (newVal) => {
+    bodyElement.classList.toggle('dark_mode', newVal)
 })
 
 </script>
