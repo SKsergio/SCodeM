@@ -9,6 +9,7 @@
             </span>
 
             <div v-else class="record-card__tools">
+                <slot name="actions" :record="records" />
                 <button type="button" class="btn btn-sm btn-icon btn-soft-primary"
                     v-tooltip="$t('buttons.update')" :aria-label="$t('buttons.update')" @click="onUpdateClick">
                     <EditIcon />
@@ -22,7 +23,7 @@
 
         <div ref="bodyRef" class="record-card__body">
             <InputComponent v-for="field in fields" :key="String(field)" :editable="flag" :field="field"
-                v-model="(localRecord as Record<string, unknown>)[field as string]" />
+                v-model="editableRecord[field as string]" />
         </div>
 
         <footer class="record-card__footer">
@@ -66,6 +67,10 @@
         endpoint: string
     }>()
 
+    defineSlots<{
+        actions?: (scope: { record: T }) => any
+    }>()
+
     const fechaCraacion = computed(() => formatDate(props.records.createdAt))
 
 
@@ -73,6 +78,8 @@
 
     // Estado local para el registro editable
     const localRecord = reactive({ ...props.records }) as T
+    // misma referencia reactiva, vista como diccionario para el v-model dinámico de los campos
+    const editableRecord = localRecord as unknown as Record<string, unknown>
     const fields = computed(() => store.editableFields)
     let originalRecord = {} as T;//copiando del registro en caso que se cancele la accion
 
