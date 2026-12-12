@@ -9,7 +9,11 @@
 
         <div class="slide__cotainer" v-if="totalElements > 0">
             <CardRecordsComponent v-for="item in records" :key="item.id" :records="item"
-                :store_id="props.store_id" :endpoint="props.endpoint" />
+                :store_id="props.store_id" :endpoint="props.endpoint">
+                <template v-if="slots['card-actions']" #actions="{ record }">
+                    <slot name="card-actions" :record="(record as T)" />
+                </template>
+            </CardRecordsComponent>
         </div>
 
         <div class="slide__cotainer" v-else-if="loading">
@@ -34,6 +38,9 @@ import { storeToRefs } from 'pinia'
 import PaginacionComponent from './PaginacionComponent.vue';
 import LoadingBar from '@/components/loaders/LoadingBar.vue';
 const props = defineProps<{ store_id: string, endpoint: string }>();
+const slots = defineSlots<{
+    'card-actions'?: (scope: { record: T }) => any
+}>();
 const store = useCatalogueStore<T>(props.store_id, props.endpoint)();
 
 const { records, totalElements, loading } = storeToRefs(store);

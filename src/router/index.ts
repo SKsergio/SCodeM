@@ -7,6 +7,7 @@ import DashboarLayaout from '@/views/Users/DashboarLayaout.vue'
 import HomeView from '@/views/Users/general/HomeView.vue'
 import DegreeView from '@/views/Users/degrees/degree/DegreeView.vue'
 import SectionView from '@/views/Users/degrees/section/SectionView.vue'
+import PeriodSchemaView from '@/views/Users/courses/periodSchema/PeriodSchemaView.vue'
 import ClassroomsView from '@/views/Users/degrees/classroom/ClassroomsView.vue'
 import SujectView from '@/views/Users/degrees/subject/SubjectView.vue'
 import FileTypeView from '@/views/Users/administration/fileType/FileTypeView.vue'
@@ -17,6 +18,8 @@ import CourseView from '@/views/Users/courses/courses/courseView.vue'
 import EvaluationView from '@/views/Users/evaluations/evaluations/evaluationView.vue'
 import StudentView from '@/views/Users/students/students/studentView.vue'
 import EnrollmentDegreeView from '@/views/Users/degrees/enrollmentDegree/enrollmentDegreeView.vue'
+import EducationLevelView from '@/views/Users/degrees/educationLevel/EducationLevelView.vue'
+import StudyPlanView from '@/views/Users/degrees/studyPlan/StudyPlanView.vue'
 import RegistrationCourseView from '@/views/Users/courses/courseRegistration/registrationCourseView.vue'
 
 // Importación de la vista de Login
@@ -76,7 +79,9 @@ const routes: Array<RouteRecordRaw> = [
                     { path: 'enrollment', name: 'EnrollmentDegreeMagnament', component: EnrollmentDegreeView },
                     { path: 'degreeDetail', name: 'DegreeDetailMagnament', component: SpecificDegreeView },
                     { path: 'classroom', name: 'ClassroomsMagnament', component: ClassroomsView },
-                    { path: 'subject', name: 'SubjectMagnament', component: SujectView }
+                    { path: 'subject', name: 'SubjectMagnament', component: SujectView },
+                    { path: 'educationLevels', name: 'EducationLevelMagnament', component: EducationLevelView },
+                    { path: 'studyPlans', name: 'StudyPlanMagnament', component: StudyPlanView }
                 ]
             },
             {
@@ -85,7 +90,8 @@ const routes: Array<RouteRecordRaw> = [
                 children: [
                     { path: 'periods', name: 'PeriodMagnament', component: PeriodView },
                     { path: 'registrationCourses', name: 'RegistrationCoursesMagnament', component: RegistrationCourseView },
-                    { path: 'courses', name: 'CourseMagnament', component: CourseView }
+                    { path: 'courses', name: 'CourseMagnament', component: CourseView },
+                    { path: 'periodSchemes', name: 'PeriodSchemeMagnament', component: PeriodSchemaView }
                 ]
             },
             {

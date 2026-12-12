@@ -17,7 +17,10 @@
       "SubjectMagnament": "Asignaturas",
       "EvaluationMagnament": "Evaluaciones",
       "PeriodMagnament": "Periodos",
-      "CourseMagnament": "Cursos"
+      "PeriodSchemeMagnament": "Esquemas de Periodos",
+      "CourseMagnament": "Cursos",
+      "EducationLevelMagnament": "Niveles Educativos",
+      "StudyPlanMagnament": "Planes de Estudio"
     },
     "section": "Menú",
     "darkMode": "Modo oscuro",
@@ -37,7 +40,8 @@
     "update": "Editar",
     "delete": "Eliminar",
     "filter": "Filtrar",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "items": "Items"
   },
   "alerts": {
     "success": "Operación completada con éxito",
@@ -74,6 +78,21 @@
     "evaluation": {
       "create": "Registrar evaluación",
       "edit": "Editar evaluación"
+    },
+    "periodSchemeItems": {
+      "title": "Items del esquema {name}"
+    },
+    "educationLevel": {
+      "create": "Registrar nivel educativo",
+      "edit": "Editar nivel educativo"
+    },
+    "degree": {
+      "create": "Registrar grado",
+      "edit": "Editar grado"
+    },
+    "studyPlan": {
+      "create": "Registrar plan de estudios",
+      "edit": "Editar plan de estudios"
     }
   },
   "pagination": {

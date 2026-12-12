@@ -41,9 +41,11 @@ export const menuItems: MenuItems[] = [
             { name: 'DegreeDetailMagnament' },
             { name: 'SectionMagnament' },
             { name: 'SubjectMagnament' },
+            { name: 'EducationLevelMagnament' },
+            { name: 'StudyPlanMagnament' },
         ],
 
-        amount: 4,
+        amount: 6,
         hadSoons: true
     },
 
@@ -68,6 +70,7 @@ export const menuItems: MenuItems[] = [
         soons: [
             {  name: 'PeriodMagnament' },
             {  name: 'CourseMagnament' },
+            {  name: 'PeriodSchemeMagnament' },
         ]
     },
 ]

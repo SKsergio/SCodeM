@@ -17,7 +17,10 @@
       "SubjectMagnament": "Subjects",
       "EvaluationMagnament": "Evaluations",
       "PeriodMagnament": "Periods",
-      "CourseMagnament": "Curses"
+      "PeriodSchemeMagnament": "Period Schemes",
+      "CourseMagnament": "Curses",
+      "EducationLevelMagnament": "Education Levels",
+      "StudyPlanMagnament": "Study Plans"
     },
     "section": "Menu",
     "darkMode": "Dark mode",
@@ -37,7 +40,8 @@
     "add": "New",
     "update": "Update",
     "delete": "Delete",
-    "filter": "filter"
+    "filter": "filter",
+    "items": "Items"
   },
   "alerts": {
     "success": "Operation completed successfully",
@@ -74,6 +78,21 @@
     "evaluation": {
       "create": "Register evaluation",
       "edit": "Edit evaluation"
+    },
+    "periodSchemeItems": {
+      "title": "Scheme items {name}"
+    },
+    "educationLevel": {
+      "create": "Register education level",
+      "edit": "Edit education level"
+    },
+    "degree": {
+      "create": "Register degree",
+      "edit": "Edit degree"
+    },
+    "studyPlan": {
+      "create": "Register study plan",
+      "edit": "Edit study plan"
     }
   },
   "pagination": {
