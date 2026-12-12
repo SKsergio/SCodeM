@@ -1,9 +1,5 @@
 <template>
     <div class="conatiner__data_load">
-        <!-- loader -->
-        <div class="loadeer_container" v-if="loading">
-            <Load2Component></Load2Component>
-        </div>
 
         <!-- cabecera -->
         <HeaderComponent :show-add="true" :title="'Encargados'" @open-modal="handleCreate()">
@@ -24,7 +20,6 @@
     import slideManager from './components/slideManager.vue';
     import modalCrearEditar from './components/modalCrearEditar.vue';
     import { useManagers } from '@/composables/useManagers';
-    import Load2Component from '@/components/loaders/Load2Component.vue';
     import HeaderComponent from '@/components/templates/HeaderComponent.vue';
     import { ShowDeleteAlert } from '@/components/alerts/DeleteAlert';
     import { type ManagerEditResponse, type ManagerFullResponse } from '@/interfaces/managers/ManagerInterface';
@@ -38,7 +33,7 @@
 
     // 2. Proveemos ese estado exacto al hijo
     provide("managerContext", managerState);
-    const { loading, fetchAll, getOntetoEdit, deleteRecord, getDetail } = managerState;
+    const { fetchAll, getOntetoEdit, deleteRecord, getDetail } = managerState;
 
     const handleCreate = () => {
         requestManagerData.value = undefined;

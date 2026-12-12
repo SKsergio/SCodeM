@@ -1,9 +1,5 @@
 <template>
     <div class="conatiner__data_load">
-        <!-- loader -->
-        <div class="loadeer_container" v-if="loading">
-            <Load2Component></Load2Component>
-        </div>
 
         <!-- cabecera -->
         <HeaderComponent :show-add="true" :title="'Ciclos Academicos'" @open-modal="handleCreate"></HeaderComponent>
@@ -28,7 +24,6 @@
     import { useCatalogue } from '@/composables/useCatalogue';
     import ModalCrearEditar from './components/modalCrearEditar.vue';
     import HeaderComponent from '@/components/templates/HeaderComponent.vue';
-    import Load2Component from '@/components/loaders/Load2Component.vue';
     import slideSpecificDegree from './components/slideSpecificDegree.vue';
     import { useDegreeDetail } from '@/composables/useDegreeDetail';
     import { ShowDeleteAlert } from '@/components/alerts/DeleteAlert';
@@ -57,7 +52,7 @@
     const tutorsList = ref<TeacherSimpleResponse[]>([]);
 
     provide("degreDetailContext", degreeDetailState);
-    const {loading, fetchAll, deleteRecord, getOntetoEdit, changeStatus} = degreeDetailState
+    const { fetchAll, deleteRecord, getOntetoEdit, changeStatus} = degreeDetailState
 
     const handleCreate = () => {
         requestDegreeDetailData.value = undefined;

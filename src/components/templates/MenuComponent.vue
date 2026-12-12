@@ -1,67 +1,70 @@
 <template>
-    <div class="menu_bar" :class="{ 'hidden_menu': isMenuHidden, 'mini_barra': isMiniMenu }">
-        <!-- first section -->
-        <div class="name_institution">
-            <logoComponent alt="logo maestro" class="icon_main_menu" @click="toggleCollapsed"></logoComponent>
-            <span class="name_span" :class="{ 'hide_sick': isMiniMenu }">Instituto Nuevo</span>
-        </div>
+    <aside class="menu_bar" :class="{ 'hidden_menu': isMenuHidden, 'mini_barra': isMiniMenu }">
+        <!-- cabecera: logo + institución + contraer -->
+        <header class="menu__brand">
+            <button type="button" class="menu__logo" :title="isMiniMenu ? $t('menu.expand') : undefined"
+                :aria-label="isMiniMenu ? $t('menu.expand') : $t('menu.collapse')" @click="toggleCollapsed">
+                <logoComponent class="menu__logo-svg" />
+            </button>
+            <span class="menu__institution">{{ institutionName ?? $t('menu.defaultInstitution') }}</span>
+            <button type="button" class="menu__icon-btn menu__collapse" :title="$t('menu.collapse')"
+                :aria-label="$t('menu.collapse')" @click="toggleCollapsed">
+                <IconCollapse />
+            </button>
+        </header>
 
-        <!-- navegation menu -->
-        <nav class="navegation">
-            <ul class="list_navegation">
-                <!--iterando sobre los elementos para mostrar los menus  -->
-                <li v-for="(item, index) in items" :key='index'>
-                    <OptionMenuComponent :item-menu="item"></OptionMenuComponent>
+        <!-- navegación -->
+        <nav class="menu__nav" :aria-label="$t('menu.section')">
+            <span class="menu__section-title">{{ $t('menu.section') }}</span>
+            <ul class="menu__list">
+                <li v-for="item in items" :key="item.label">
+                    <OptionMenuComponent :item-menu="item" :mini="isMiniMenu" @expand="toggleCollapsed" />
                 </li>
             </ul>
         </nav>
 
-        <!-- third section-->
-        <div class="section_footer">
-            <!-- line -->
-            <div class="line"></div>
-
-            <!--container to dark mode -->
-            <div class="dark_mode_container">
-                <div class="info_mode">
-                    <MoonIcon class="icon-dark"></MoonIcon>
-                    <span>Dark Mode</span>
-                </div>
-
-                <div class="switch_container">
-                    <label class="switch">
-                        <input type="checkbox" v-model="isDark">
-                        <span class="slider"></span>
-                    </label>
-                </div>
-            </div>
-            <div class="form-group">
+        <!-- pie: institución, tema y usuario -->
+        <footer class="menu__footer">
+            <div v-if="tenantsAvailable.length > 1" class="menu__tenant">
+                <span class="menu__field-label">{{ $t('menu.tenant') }}</span>
                 <Multiselect v-model="targetTenant" :options="tenantsAvailable" valueProp="tenantId" label="tenantName"
-                    class="custom-select-modal" :searchable="true" placeholder="select newTenant..."
-                    noOptionsText="The list is empty" noResultsText="No results found" />
-            </div>
-            <!-- BOTON LOGOUT -->
-            <button @click="logout" class="logout-btn">
-                Cerrar sesión
-            </button>
-            <div class="user_profile">
-                <img src="../../assets/images/bwthuke.jpg" alt="avatar">
-                <section class="info_user">
-                    <span class="name_user">Grupo D </span>
-                    <span class="email_user"> Programación II </span>
-                </section>
+                    class="custom-select-modal" :searchable="true" :can-clear="false" openDirection="top"
+                    :placeholder="$t('menu.tenantPlaceholder')" :noOptionsText="$t('menu.noOptions')"
+                    :noResultsText="$t('menu.noResults')" />
             </div>
 
-        </div>
-    </div>
+            <label class="menu__theme" :title="isMiniMenu ? $t('menu.darkMode') : undefined">
+                <IconMoon v-if="!isDark" class="menu__theme-icon" aria-hidden="true" />
+                <IconSun v-else class="menu__theme-icon" aria-hidden="true" />
+                <span class="menu__theme-label">{{ $t('menu.darkMode') }}</span>
+                <input v-model="isDark" type="checkbox" class="menu__switch" role="switch"
+                    :aria-label="$t('menu.darkMode')">
+            </label>
+
+            <div class="menu__user">
+                <span class="menu__avatar" aria-hidden="true">{{ userInitials }}</span>
+                <div class="menu__user-info">
+                    <span class="menu__user-name" :title="currentUser?.email">{{ currentUser?.email }}</span>
+                    <span class="menu__user-role">{{ $te(roleKey) ? $t(roleKey) : currentUser?.role }}</span>
+                </div>
+                <button type="button" class="menu__icon-btn menu__logout" :title="$t('menu.logout')"
+                    :aria-label="$t('menu.logout')" @click="logout">
+                    <IconLogout />
+                </button>
+            </div>
+        </footer>
+    </aside>
 </template>
 
 <script setup lang="ts">
-import { watch, ref, type Ref, onMounted } from 'vue'; //importando componentes de vue
-import MoonIcon from '~icons/ri/moon-fill'
-import logoComponent from '../generics/logoComponent.vue'; //importando el logo
-import OptionMenuComponent from '../buttons/OptionMenuComponent.vue'; //importando el componente de items del Menu
-import { menuItems } from '@/utils/Menu' //importando la estructura del menu
+import { watch, ref, type Ref, onMounted, computed } from 'vue';
+import IconMoon from '~icons/ri/moon-line'
+import IconSun from '~icons/ri/sun-line'
+import IconCollapse from '~icons/ri/side-bar-line'
+import IconLogout from '~icons/ri/logout-box-r-line'
+import logoComponent from '../generics/logoComponent.vue';
+import OptionMenuComponent from '../buttons/OptionMenuComponent.vue';
+import { menuItems } from '@/utils/Menu'
 import { type MenuItems } from '@/interfaces/templates/MenuInterFace';
 import { useAuth } from '@/composables/useAuth';
 import { useLayout } from '@/composables/useLayout';
@@ -69,284 +72,380 @@ import { type userTenantSummaryDTO } from '@/interfaces/templates/TenantInterfac
 import Multiselect from '@vueform/multiselect';
 import '@vueform/multiselect/themes/default.css';
 
-//variables and consts
-// estado del layout (tema, menú mini, menú móvil): vive en useLayout
+// el estado del layout (tema, menú mini, menú móvil) vive en useLayout
 const { isDark, isMiniMenu, isMenuHidden, toggleCollapsed } = useLayout()
-const items = ref<MenuItems[]>([]) //tipadno el array de los items del Menu
+const items = ref<MenuItems[]>([])
 const { logout, currentUser, switchTenant, currentTenantId, getTenantByUser } = useAuth();
 
 const tenantsAvailable = ref<userTenantSummaryDTO[]>([]);
-//tenants
 const targetTenant: Ref<number> = ref(currentTenantId.value ?? 0);
 
+// nombre de la institución actual (tenant); si no se conoce, el template usa el nombre por defecto.
+// Los textos se traducen con $t en el template: vue-i18n está en modo legacy (no usar useI18n()).
+const institutionName = computed(() =>
+    tenantsAvailable.value.find(t => t.tenantId === currentTenantId.value)?.tenantName ?? null
+);
 
+// iniciales para el avatar a partir del correo: "juan.perez@..." -> "JP"
+const userInitials = computed(() => {
+    const local = (currentUser.value?.email ?? '').split('@')[0] ?? '';
+    const parts = local.split(/[._\-\s]+/).filter(Boolean);
+    const initials = parts.length > 1
+        ? (parts[0]![0]! + parts[1]![0]!)
+        : local.slice(0, 2);
+    return initials.toUpperCase() || '?';
+});
+
+const roleKey = computed(() => `roles.${currentUser.value?.role ?? ''}`);
 
 //chequear cambio de tenant
 watch(() => targetTenant.value, async (newVal: number) => {
-    if (newVal) {
+    if (newVal && newVal !== currentTenantId.value) {
         await switchTenant(newVal);
     }
 })
 
-// Agregar el evento cuando se monta el componente
 onMounted(async () => {
     items.value = menuItems.filter(item =>
         item.roles.includes(currentUser?.value?.role || '')
     );
 
-    //obetener todos los tenants
-    tenantsAvailable.value = await getTenantByUser()
+    //obtener todos los tenants
+    try {
+        tenantsAvailable.value = await getTenantByUser()
+    } catch {
+        tenantsAvailable.value = []
+    }
 });
-
 </script>
 
-<style>
-@import url(../../css/variables.css);
-
-/* design to container */
+<style scoped>
 .menu_bar {
     height: 100%;
-    padding: 20px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px 12px;
     background: var(--color-menu);
-    font-family: var(--font-v2);
+    border-right: 1px solid var(--color-lines);
+    font-family: var(--font-v2), system-ui, sans-serif;
     overflow: hidden;
-    border-radius: 0 20px 20px 0;
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    box-shadow: var(--color-shadows);
-    /* responsives tags fontts */
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.name_institution {
-    height: 53px;
-    display: flex;
-    font-family: var(--font-decoration2);
-    flex-direction: row;
-    align-items: center;
-}
-
-/* icon menu disign */
-.icon_main_menu {
-    width: 50px;
-    min-width: 50px;
-    cursor: pointer;
-}
-
-.name_span {
-    font-size: 25px;
-    margin-left: 6px;
-    opacity: 1;
-    transition: opacity .5s ease;
-}
-
-.mini_barra {
-    width: 85px;
-}
-
-.navegation {
-    height: 100%;
-    overflow-y: auto;
-    overflow-x: hidden;
-}
-
-.navegation::-webkit-scrollbar {
-    width: 5px;
-}
-
-.navegation::-webkit-scrollbar-thumb {
-    background-color: var(--scroll-color);
-    border-radius: 5px;
-}
-
-.navegation::-webkit-scrollbar-thumb:hover {
-    background-color: var(--scroll-color-hover);
-    border-radius: 5px;
-}
-
-/* options menu design */
-.list_navegation li {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    margin-bottom: 15px;
-    margin-top: 15px;
-    padding: 4px;
-    overflow: hidden;
-    transition: all 0.3s ease;
-    gap: 4px;
-}
-
-.line {
-    width: 100%;
-    height: 3px;
-    background: var(--color-lines);
-}
-
-/* dark mode design*/
-.dark_mode_container {
-    margin-top: 15px;
-    width: 100%;
-    border-radius: 10px;
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-}
-
-.dark_mode_container .info_mode {
-    width: 150px;
-    height: 45px;
-    display: flex;
-    align-items: center;
-    color: var(--color-text1);
-    overflow: hidden;
-    flex-wrap: wrap;
-    gap: 5px;
-}
-
-.dark_mode_container .info_mode .icon-dark {
-    width: 37px;
-    min-width: 37px;
-    font-size: 20px;
-    margin-left: 5px;
-}
-
-.icon-dark {
-    scale: 1.5;
-}
-
-/* switch */
-.switch_container {
-    min-width: 50px;
-    height: 45px;
-    margin-right: 10px;
-    margin-top: 6px;
-}
-
-/* The switch - the box around the slider */
-.switch {
-    font-size: 16px;
-    position: relative;
-    display: inline-block;
-    width: 3.4em;
-    height: 2em;
-}
-
-.switch input {
-    opacity: 0;
-    width: 0;
-    height: 0;
-}
-
-/* The slider */
-.slider {
-    position: absolute;
-    cursor: pointer;
-    inset: 0;
-    border: 2px solid #414141;
-    border-radius: 50px;
-    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-.slider:before {
-    position: absolute;
-    content: "";
-    height: 1.4em;
-    width: 1.4em;
-    left: 0.2em;
-    bottom: 0.2em;
-    background-color: rgb(139, 136, 136);
-    border-radius: inherit;
-    transition: all 0.4s cubic-bezier(0.23, 1, 0.320, 1);
-}
-
-.switch input:checked+.slider {
-    box-shadow: 0 0 20px #256ac4;
-    border: 2px solid #39b6e4;
-}
-
-.switch input:checked+.slider:before {
-    transform: translateX(1.5em);
-}
-
-/* third section of the menu */
-.section_footer {
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
-}
-
-/* usuario section*/
-.user_profile {
-    display: flex;
-    flex-direction: row;
-    gap: 5px;
-    width: 100%;
-
-    >img {
-        width: 50px;
-        min-width: 50px;
-        border-radius: 10px;
-        cursor: pointer;
-    }
-}
-
-.info_user {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    color: var(--color-text1);
-    overflow: hidden;
-
-    /* name and emial */
-    >.name_user {
-        font-size: 15px;
-        font-weight: 600;
-    }
-
-    .email_user {
-        font-size: 12px;
-    }
-}
-
-@media (max-height:660px) {
-    .navegation {
-        height: 400px;
-    }
-
-    .section_footer {
-        gap: 0;
-    }
 }
 
 .hidden_menu {
     left: -280px;
 }
 
-.hide_sick {
-    opacity: 0;
+/* ---------- cabecera ---------- */
+.menu__brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 4px 12px;
+    border-bottom: 1px solid var(--color-lines);
 }
 
-.logout-btn {
-    width: 100%;
-    padding: 12px;
+.menu__logo {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    background: transparent;
     border: none;
-    border-radius: 12px;
-    background: #ef4444;
-    color: white;
+    border-radius: 8px;
     cursor: pointer;
-    font-weight: bold;
-    transition: all 0.3s ease;
-    margin-top: 10px;
-    font-size: 14px;
 }
 
-.logout-btn:hover {
-    background: #dc2626;
-    transform: scale(1.02);
+.menu__logo:focus-visible {
+    outline: 2px solid var(--act-focus);
+    outline-offset: 2px;
+}
+
+.menu__logo-svg {
+    width: 32px;
+    height: 32px;
+}
+
+.menu__institution {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-family: var(--font-decoration2), system-ui, sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--color-text-content);
+}
+
+/* botón de icono genérico (contraer, cerrar sesión) */
+.menu__icon-btn {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    color: var(--color-text1);
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease;
+}
+
+.menu__icon-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+.menu__icon-btn:hover {
+    color: var(--color-text-content);
+    background: var(--color-text-hover);
+}
+
+.menu__icon-btn:focus-visible {
+    outline: 2px solid var(--act-focus);
+    outline-offset: 2px;
+}
+
+/* ---------- navegación ---------- */
+.menu__nav {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-top: 8px;
+}
+
+.menu__nav::-webkit-scrollbar {
+    width: 4px;
+}
+
+.menu__nav::-webkit-scrollbar-thumb {
+    background-color: var(--scroll-color);
+    border-radius: 4px;
+}
+
+.menu__nav::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scroll-color-hover);
+}
+
+.menu__section-title {
+    display: block;
+    padding: 4px 12px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--color-text1);
+}
+
+.menu__list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* ---------- pie ---------- */
+.menu__footer {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-lines);
+}
+
+.menu__tenant {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 0 4px 6px;
+}
+
+.menu__field-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--color-text1);
+}
+
+.menu__tenant :deep(.multiselect) {
+    min-height: 36px;
+    font-size: 13px;
+}
+
+/* fila del tema: toda la fila es clicable */
+.menu__theme {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 40px;
+    padding: 0 10px 0 12px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-text1);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease;
+}
+
+.menu__theme:hover {
+    color: var(--color-text-content);
+    background: var(--color-text-hover);
+}
+
+.menu__theme-icon {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+}
+
+.menu__theme-label {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* switch dibujado sobre el propio checkbox */
+.menu__switch {
+    appearance: none;
+    position: relative;
+    flex-shrink: 0;
+    width: 34px;
+    height: 20px;
+    margin: 0;
+    background: var(--color-lines);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color .2s ease;
+}
+
+.menu__switch::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 1px 2px rgb(0 0 0 / .25);
+    transition: transform .2s cubic-bezier(.2, .8, .2, 1);
+}
+
+.menu__switch:checked {
+    background: var(--color-accent);
+}
+
+.menu__switch:checked::before {
+    transform: translateX(14px);
+}
+
+.menu__switch:focus-visible {
+    outline: 2px solid var(--act-focus);
+    outline-offset: 2px;
+}
+
+/* usuario */
+.menu__user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 4px 0 6px;
+}
+
+.menu__avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-on-brand);
+    background: var(--color-fourth);
+    border-radius: 50%;
+}
+
+.menu__user-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    line-height: 1.25;
+}
+
+.menu__user-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text-content);
+}
+
+.menu__user-role {
+    font-size: 12px;
+    color: var(--color-text1);
+}
+
+.menu__logout:hover {
+    color: var(--act-danger-text);
+    background: var(--act-danger-bg);
+}
+
+/* ---------- modo mini (solo iconos) ---------- */
+.mini_barra {
+    width: 85px;
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
+.mini_barra .menu__brand {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.mini_barra .menu__institution,
+.mini_barra .menu__collapse,
+.mini_barra .menu__section-title,
+.mini_barra .menu__tenant,
+.mini_barra .menu__theme-label,
+.mini_barra .menu__switch,
+.mini_barra .menu__user-info {
+    display: none;
+}
+
+.mini_barra .menu__theme {
+    justify-content: center;
+    padding: 0;
+}
+
+.mini_barra .menu__user {
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 0 0;
+}
+
+@media (max-height: 660px) {
+    .menu__footer {
+        gap: 2px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .menu__switch,
+    .menu__switch::before {
+        transition: none;
+    }
 }
 </style>

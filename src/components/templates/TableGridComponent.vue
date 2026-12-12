@@ -1,5 +1,6 @@
 <template>
-    <div class="table_section">
+    <div class="table_section" :class="{ 'is-loading': loading && rows.length > 0 }" :aria-busy="loading">
+        <LoadingBar :active="!!loading" />
         <table class="table-outline">
             <thead>
                 <tr>
@@ -21,9 +22,18 @@
 
                     </td>
                 </tr>
+
+                <!-- primera carga (aún sin filas): filas de esqueleto en lugar del aviso de vacío -->
+                <template v-if="loading && rows.length === 0">
+                    <tr v-for="n in 5" :key="`skeleton-${n}`" class="skeleton-row">
+                        <td v-for="col in columns" :key="String(col.key)">
+                            <span class="skeleton"></span>
+                        </td>
+                    </tr>
+                </template>
             </tbody>
         </table>
-        <div class="no_content" v-if="length == 0">
+        <div class="no_content" v-if="length == 0 && !loading">
             <h1>NO HAY REGISTROS PARA MOSTRAR</h1>
             <img src="../../assets/images/404preview.png" alt="404" srcset="">
         </div>
@@ -32,20 +42,53 @@
 </template>
 <script setup lang="ts" generic="T extends { id?: number | string }">
 import { type ColumnDefinition } from "@/interfaces/templates/TableInterface";
+import LoadingBar from "@/components/loaders/LoadingBar.vue";
 
 defineProps<{
     rows: T[];
     columns: ColumnDefinition<T>[];
     length: number
+    loading?: boolean
 }>();
 
 </script>
 
 <style scoped>
 .table_section {
+    position: relative;
     display: flex;
     width: 100%;
     flex-direction: column;
+}
+
+/* recarga con datos ya visibles: se atenúan las filas y se bloquean los clics */
+.table-outline tbody {
+    transition: opacity .2s ease;
+}
+
+.is-loading .table-outline tbody {
+    opacity: .5;
+    pointer-events: none;
+    transition-delay: .15s;
+}
+
+.skeleton {
+    display: block;
+    height: 12px;
+    width: 70%;
+    border-radius: 6px;
+    background: linear-gradient(90deg, var(--color-sixth) 25%, var(--color-lines) 50%, var(--color-sixth) 75%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.4s ease infinite;
+}
+
+@keyframes skeleton-shimmer {
+    from { background-position: 200% 0; }
+    to   { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton { animation: none; }
 }
 
 .table-outline {
@@ -106,14 +149,14 @@ defineProps<{
 .no_content h1 {
     font-size: 16px;
     font-weight: 500;
-    color: var(--color-text1); /* Texto secundario para no ser tan agresivo */
+    color: var(--color-text1);
     margin-bottom: 20px;
     text-align: center;
 }
 
 .no_content img {
     max-width: 200px;
-    opacity: 0.6; /* Un poco de opacidad para no competir con el contenido */
+    opacity: 0.6;
     filter: grayscale(30%);
 }
 
@@ -122,8 +165,6 @@ defineProps<{
     .table-outline {
         font-size: 13px;
     }
-
-    /* Corregido: en tu código original decía .table en lugar de .table-outline */
     .table-outline th,
     .table-outline td {
         padding: 10px 12px;

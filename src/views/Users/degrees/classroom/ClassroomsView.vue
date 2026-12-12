@@ -1,8 +1,5 @@
 <template>
     <div class="conatiner__data_load">
-        <div class="loadeer_container" v-if="store.loading">
-            <Load2Component></Load2Component>
-        </div>
         <div>
             <HeaderComponent :endpoint="endpoint" :store_id="storeId" :title="'Classrooms'"
                 @open-modal="isModalOpen = true">
@@ -22,7 +19,6 @@
     import SlideComponent from '@/components/generics/SlideComponent.vue';
     import { type ClassromInterface } from '@/interfaces/Catalogues/CataloguesInterface';//specific degree interface
     import { useCatalogueStore } from '@/store/CatalogueStore';
-    import Load2Component from '@/components/loaders/Load2Component.vue';
     import { onMounted, ref } from 'vue';
     import CreateModalComponent from '@/components/modals/CreateModalComponent.vue';
     import { type ApiError } from '@/interfaces/ApiError';

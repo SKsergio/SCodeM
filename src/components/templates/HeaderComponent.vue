@@ -59,7 +59,8 @@ const clickModalOpen = () => {
 
     >h1 {
         font-family: var(--font-decoration1);
-        font-weight: 400;
+        font-weight: 500;
+        letter-spacing: -0.02em;
         font-size: 2.9rem;
         font-style: normal;
         color: var(--color-on-brand);

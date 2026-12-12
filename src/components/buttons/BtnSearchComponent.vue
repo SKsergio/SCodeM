@@ -1,86 +1,143 @@
+<template>
+    <div class="search">
+        <IconSearch class="search__icon" />
+        <input
+            v-model="local"
+            type="search"
+            class="search__input"
+            :placeholder="placeholder"
+            :aria-label="placeholder"
+            @input="schedule"
+            @keydown.enter.prevent="flush"
+        >
+        <button v-if="local" type="button" class="search__clear" aria-label="Limpiar búsqueda" @click="clear">
+            <IconClose />
+        </button>
+    </div>
+</template>
+
+<script setup lang="ts">
+    import { onBeforeUnmount, ref, watch } from 'vue';
+    import IconSearch from '~icons/ri/search-line';
+    import IconClose from '~icons/ri/close-line';
+
+    const props = withDefaults(defineProps<{
+        modelValue?: string | null
+        placeholder?: string
+        delay?: number
+    }>(), {
+        modelValue: '',
+        placeholder: 'Buscar…',
+        delay: 350
+    });
+
+    const emit = defineEmits<{
+        (e: 'search_input', value: string): void
+        (e: 'update:modelValue', value: string): void
+    }>();
+
+    const local = ref(props.modelValue ?? '');
+    let lastEmitted = local.value;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    // si el padre limpia el valor (botón "Limpiar"), lo reflejamos
+    watch(() => props.modelValue, (value) => {
+        const v = value ?? '';
+        if (v !== local.value) {
+            local.value = v;
+            lastEmitted = v;
+        }
+    });
+
+    // espera a que el usuario deje de escribir antes de avisar (evita una petición por tecla)
+    const schedule = () => {
+        clearTimeout(timer);
+        timer = setTimeout(flush, props.delay);
+    };
+
+    const flush = () => {
+        clearTimeout(timer);
+        const value = local.value.trim();
+        if (value === lastEmitted) return;
+        lastEmitted = value;
+        emit('update:modelValue', value);
+        emit('search_input', value);
+    };
+
+    const clear = () => {
+        local.value = '';
+        flush();
+    };
+
+    onBeforeUnmount(() => clearTimeout(timer));
+</script>
+
 <style scoped>
-.input-container {
+.search {
     position: relative;
     display: flex;
     align-items: center;
 }
 
-.input {
-    width: 40px;
-    height: 40px;
-    border-radius: 20px;
-    border: none;
-    outline: none;
-    padding: 18px 16px;
-    background-color: transparent;
-    cursor: pointer;
-    transition: all .5s ease-in-out;
-}
-
-.input::placeholder {
-    color: transparent;
-}
-
-.input:focus::placeholder {
-    color: rgb(131, 128, 128);
-}
-
-.input:focus,
-.input:not(:placeholder-shown) {
-    background-color: #fff;
-    border: 1px solid rgb(91, 107, 255);
-    width: 250px;
-    cursor: none;
-    padding: 18px 16px 18px 45px;
-}
-
-.icon {
+.search__icon {
     position: absolute;
-    left: 0;
-    height: 45px;
-    width: 45px;
-    background-color: #fff;
-    border-radius: 99px;
-    z-index: 1;
-    fill: rgb(91, 107, 255);
-    border: 1px solid rgb(91, 107, 255);
+    left: 12px;
+    width: 16px;
+    height: 16px;
+    color: var(--color-text1);
     pointer-events: none;
 }
 
-.input:focus+.icon,
-.input:not(:placeholder-shown)+.icon {
-    z-index: 0;
-    background-color: transparent;
+.search__input {
+    width: 100%;
+    height: 40px;
+    padding: 0 34px 0 36px;
+    font: inherit;
+    font-size: .9rem;
+    color: var(--color-text-content);
+    background: var(--color-primary);
+    border: 1px solid var(--color-lines);
+    border-radius: 8px;
+    outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.search__input::placeholder {
+    color: var(--color-text1);
+}
+
+/* quitamos la "x" nativa del input search; usamos la nuestra */
+.search__input::-webkit-search-cancel-button {
+    appearance: none;
+}
+
+.search__input:focus {
+    border-color: var(--color-eight);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-eight) 25%, transparent);
+}
+
+.search__clear {
+    position: absolute;
+    right: 6px;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    color: var(--color-text1);
+    background: transparent;
     border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.search__clear:hover {
+    color: var(--color-text-content);
+    background: var(--act-ghost-bg-hover);
+}
+
+.search__clear svg {
+    width: 16px;
+    height: 16px;
 }
 </style>
-
-<template>
-    <div class="input-container">
-        <input type="text" name="text" class="input" placeholder="Search something..." v-model="search_input">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="" viewBox="0 0 24 24" class="icon">
-            <g stroke-width="0" id="SVGRepo_bgCarrier"></g>
-            <g stroke-linejoin="round" stroke-linecap="round" id="SVGRepo_tracerCarrier"></g>
-            <g id="SVGRepo_iconCarrier">
-                <rect fill="white" height="24" width="24"></rect>
-                <path fill=""
-                    d="M2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12ZM9 11.5C9 10.1193 10.1193 9 11.5 9C12.8807 9 14 10.1193 14 11.5C14 12.8807 12.8807 14 11.5 14C10.1193 14 9 12.8807 9 11.5ZM11.5 7C9.01472 7 7 9.01472 7 11.5C7 13.9853 9.01472 16 11.5 16C12.3805 16 13.202 15.7471 13.8957 15.31L15.2929 16.7071C15.6834 17.0976 16.3166 17.0976 16.7071 16.7071C17.0976 16.3166 17.0976 15.6834 16.7071 15.2929L15.31 13.8957C15.7471 13.202 16 12.3805 16 11.5C16 9.01472 13.9853 7 11.5 7Z"
-                    clip-rule="evenodd" fill-rule="evenodd"></path>
-            </g>
-        </svg>
-    </div>
-</template>
-
-<script setup lang="ts" generic="T">
-    import { ref, watch } from 'vue';
-
-    const emit = defineEmits<{
-        (e:'search_input', value:string):void
-    }>()
-    
-    const search_input = ref('')
-
-    watch(search_input,(newVal)=>{
-        emit('search_input', newVal)
-    })
-</script>

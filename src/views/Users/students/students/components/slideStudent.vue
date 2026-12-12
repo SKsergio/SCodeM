@@ -1,7 +1,7 @@
 <template>
     <div class="slide_container">
         <!-- filtros -->
-        <BtnFilterComponent @click="showFilters = !showFilters" />
+        <BtnFilterComponent :active="showFilters" @click="showFilters = !showFilters" />
         <FilterWrapper :show="showFilters">
             <FilterComponent @apply-filters="handleFilters"></FilterComponent>
         </FilterWrapper>
@@ -11,7 +11,7 @@
                 @change="changePage">
             </PaginacionComponent>
             <section class="table__container">
-                <TableGridComponent :rows="records" :columns="columns" :length="totalElements">
+                <TableGridComponent :rows="records" :columns="columns" :length="totalElements" :loading="loading">
 
 
                     <template #cell-routePhoto="{ row }">
@@ -66,7 +66,8 @@
     const {
         records,
         pagination,
-        fetchAll
+        fetchAll,
+        loading
     } = inject('studentContext') as ReturnType<typeof useStudents>;
 
 

@@ -1,9 +1,5 @@
 <template>
     <div class="conatiner__data_load">
-        <!-- loader -->
-        <div class="loadeer_container" v-if="loading">
-            <Load2Component></Load2Component>
-        </div>
 
         <!-- cabecera -->
         <HeaderComponent
@@ -40,7 +36,6 @@
     import { useDegreeDetail } from '@/composables/useDegreeDetail';
     import ModalCrearEditar from './components/modalCrearEditar.vue';
     import HeaderComponent from '@/components/templates/HeaderComponent.vue';
-    import Load2Component from '@/components/loaders/Load2Component.vue';
     import slideCourse from './components/slideCourse.vue';
     import { ShowDeleteAlert } from '@/components/alerts/DeleteAlert';
     import { type TeacherSimpleResponse } from '@/interfaces/Teacher/TeacherInterface';
@@ -70,7 +65,7 @@
 
 
     provide("courseContext", courseState);
-    const {loading, fetchAll, deleteRecord, getOntetoEdit, changeStatus} = courseState
+    const { fetchAll, deleteRecord, getOntetoEdit, changeStatus} = courseState
 
     const handleCreate = () => {
         requestCourseData.value = undefined;

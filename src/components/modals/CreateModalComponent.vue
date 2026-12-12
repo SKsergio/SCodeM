@@ -112,6 +112,11 @@ const resetForm = () => {
     position: relative;
 }
 
+.input_section {
+    width: 100%;
+    max-width: 420px;
+}
+
 .btn_sections {
     display: flex;
     flex-direction: row;

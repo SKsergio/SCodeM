@@ -1,9 +1,5 @@
 <template>
     <div class="conatiner__data_load">
-        <!-- loader -->
-        <div class="loadeer_container" v-if="loading">
-            <Load2Component></Load2Component>
-        </div>
 
         <!-- cabecera -->
         <HeaderComponent :show-add="true" :title="'Maestros'" @open-modal="handleCreate()">
@@ -23,7 +19,6 @@
     import slideTeacher from './components/slideTeacher.vue';
     import modalCrearEditar from './components/modalCrearEditar.vue';
     import { useTeachers } from '@/composables/useTeachers';
-    import Load2Component from '@/components/loaders/Load2Component.vue';
     import HeaderComponent from '@/components/templates/HeaderComponent.vue';
     import { ShowDeleteAlert } from '@/components/alerts/DeleteAlert';
     import { type TeacherEditResponse } from '@/interfaces/Teacher/TeacherInterface';
@@ -36,7 +31,7 @@ import { type ApiError } from '@/interfaces/ApiError.js';
 
     // 2. Proveemos ese estado exacto al hijo
     provide("teacherContext", teacherState);
-    const { loading, fetchAll, getOntetoEdit, deleteRecord } = teacherState;
+    const { fetchAll, getOntetoEdit, deleteRecord } = teacherState;
 
     const handleCreate = () => {
         requestTeacherData.value = undefined;

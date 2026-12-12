@@ -1,9 +1,5 @@
 <template>
     <div class="conatiner__data_load">
-        <!-- loader -->
-        <div class="loadeer_container" v-if="loading">
-            <Load2Component></Load2Component>
-        </div>
 
         <!-- cabecera -->
 
@@ -25,7 +21,6 @@ import { onMounted, provide, ref } from 'vue';
 import slidePeriods from './components/slidePeriods.vue';
 import modalCrearEditar from './components/modalCrearEditar.vue';
 import { usePeriod } from '@/composables/usePeriod';
-import Load2Component from '@/components/loaders/Load2Component.vue';
 import HeaderComponent from '@/components/templates/HeaderComponent.vue';
 import { ShowDeleteAlert } from '@/components/alerts/DeleteAlert';
 import { type PeriodEditResponse } from '@/interfaces/Period/periodInterface';
@@ -45,7 +40,7 @@ const requestPeriodData = ref<PeriodEditResponse>();
 
 // 2. Proveemos ese estado exacto al hijo
 provide("periodContext", periodState);
-const { loading, fetchAll, getOntetoEdit, deleteRecord, changeStatus } = periodState;
+const { fetchAll, getOntetoEdit, deleteRecord, changeStatus } = periodState;
 
 //servicio de degreeDetail
 const courseService = useCourse();

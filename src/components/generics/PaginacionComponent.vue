@@ -36,7 +36,7 @@ import PrevIcon from '~icons/ri/arrow-left-s-line';
 import NextIcon from '~icons/ri/arrow-right-s-line';
 
 const props = defineProps<{
-    page: number, // base 0 (como el backend)
+    page: number,
     size?: number,
     totalItems: number,
     itemsPerPage: number,
@@ -47,19 +47,14 @@ const emit = defineEmits<{
     (e: 'change', page: number): void
 }>();
 
-const GAP = 0 // marcador de "…" en la lista de páginas
+const GAP = 0
 
-// en la UI las páginas son base 1
 const current = computed(() => props.page + 1)
 const totalPages = computed(() => Math.max(1, Math.ceil(props.totalItems / Math.max(1, props.itemsPerPage))))
 
 const rangeFrom = computed(() => props.page * props.itemsPerPage + 1)
 const rangeTo = computed(() => Math.min(props.totalItems, (props.page + 1) * props.itemsPerPage))
 
-/*
- * Lista de páginas con primera, última y una ventana alrededor de la actual:
- * 1 … 4 5 6 … 20. Con pocas páginas se muestran todas.
- */
 const pages = computed<number[]>(() => {
     const total = totalPages.value
     const c = current.value
@@ -72,7 +67,6 @@ const pages = computed<number[]>(() => {
     let start = Math.max(2, c - siblings)
     let end = Math.min(total - 1, c + siblings)
 
-    // cerca de los extremos se amplía la ventana para que el ancho no salte
     if (start <= 3) { start = 2; end = Math.min(total - 1, 1 + windowSize + 1) }
     if (end >= total - 2) { end = total - 1; start = Math.max(2, total - windowSize - 1) }
 

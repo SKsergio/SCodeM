@@ -18,7 +18,17 @@
       "EvaluationMagnament": "Evaluaciones",
       "PeriodMagnament": "Periodos",
       "CourseMagnament": "Cursos"
-    }
+    },
+    "section": "Menú",
+    "darkMode": "Modo oscuro",
+    "logout": "Cerrar sesión",
+    "collapse": "Contraer menú",
+    "expand": "Expandir menú",
+    "tenant": "Institución",
+    "tenantPlaceholder": "Seleccionar institución",
+    "noOptions": "Sin instituciones",
+    "noResults": "Sin resultados",
+    "defaultInstitution": "Instituto Nuevo"
   },
   "buttons": {
     "save": "Guardar",
@@ -72,5 +82,19 @@
     "label": "Paginación",
     "prev": "Página anterior",
     "next": "Página siguiente"
+  },
+  "fields": {
+    "name": "Nombre",
+    "code": "Código",
+    "description": "Descripción"
+  },
+  "cards": {
+    "createdAt": "Creado el {date}",
+    "editing": "Editando"
+  },
+  "roles": {
+    "ADMIN": "Administrador",
+    "TEACHER": "Docente",
+    "STUDENT": "Estudiante"
   }
 }

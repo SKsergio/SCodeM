@@ -1,46 +1,63 @@
 <template>
-    <div class="card__wrapper">
-        <div class="card">
-            <div class="header_card">
-                <h3>{{records.id}}</h3>
-            </div>
-            <span class="overlay">
+    <article class="record-card" :class="{ 'is-editing': !flag }">
+        <header class="record-card__header">
+            <span class="record-card__id">#{{ records.id }}</span>
 
+            <span v-if="!flag" class="record-card__badge">
+                <span class="record-card__dot"></span>
+                {{ $t('cards.editing') }}
             </span>
-            <div class="card_content">
-                <div class="inputs__ct" v-for="(field) in fields">
-                    <InputComponent :editable="flag" :field="field" v-model="(localRecord as Record<string, unknown>)[field as string]" />
-                </div>
-                <h4>Created at: {{ fechaCraacion}}</h4>
 
-                <section class="actions" v-if="flag">
-                    <BtnUpdateComponent @update_click="(onUpdateClick)"></BtnUpdateComponent>
-                    <BtnDeleteComponent @delete_click="(onDeleteClick)"></BtnDeleteComponent>
-                </section>
-                <section class="actions" v-else>
-                    <BtnSaveComponent @save_click="(onSaveClick)"></BtnSaveComponent>
-                    <BtnCancelComponent @cancel_click="(onCancelClick)"></BtnCancelComponent>
-                </section>
+            <div v-else class="record-card__tools">
+                <button type="button" class="btn btn-sm btn-icon btn-soft-primary"
+                    v-tooltip="$t('buttons.update')" :aria-label="$t('buttons.update')" @click="onUpdateClick">
+                    <EditIcon />
+                </button>
+                <button type="button" class="btn btn-sm btn-icon btn-soft-danger"
+                    v-tooltip="$t('buttons.delete')" :aria-label="$t('buttons.delete')" @click="onDeleteClick">
+                    <DeleteIcon />
+                </button>
             </div>
+        </header>
+
+        <div ref="bodyRef" class="record-card__body">
+            <InputComponent v-for="field in fields" :key="String(field)" :editable="flag" :field="field"
+                v-model="(localRecord as Record<string, unknown>)[field as string]" />
         </div>
-    </div>
+
+        <footer class="record-card__footer">
+            <span class="record-card__date">
+                <CalendarIcon aria-hidden="true" />
+                {{ $t('cards.createdAt', { date: fechaCraacion }) }}
+            </span>
+        </footer>
+
+        <Transition name="card-actions">
+            <section v-if="!flag" class="record-card__actions">
+                <BtnCancelComponent @cancel_click="(onCancelClick)"></BtnCancelComponent>
+                <BtnSaveComponent @save_click="(onSaveClick)"></BtnSaveComponent>
+            </section>
+        </Transition>
+    </article>
 </template>
 
 <script setup lang="ts" generic="T extends AbstractCatalog">
     import { ShowUpdateAlert } from '../alerts/UpdateAlert';
     import { InfoMessageAlert } from '../alerts/InfoAlert';
     import { ShowDeleteAlert } from '../alerts/DeleteAlert';
-    import { ref, type Ref, computed, reactive} from 'vue';
+    import { ref, type Ref, computed, reactive, nextTick, watch } from 'vue';
     import { useCatalogueStore } from '@/store/CatalogueStore';
     import { type AbstractCatalog } from '@/interfaces/Catalogues/CataloguesInterface';
-    import BtnDeleteComponent from '../buttons/BtnDeleteComponent.vue';
-    import BtnUpdateComponent from '../buttons/BtnUpdateComponent.vue';
     import BtnCancelComponent from '../buttons/BtnCancelComponent.vue';
     import BtnSaveComponent from '../buttons/BtnSaveComponent.vue';
     import InputComponent from '../inputs/InputComponent.vue';
     import { formatDate } from '@/utils/FormatDates';
+    import EditIcon from '~icons/ri/pencil-line';
+    import DeleteIcon from '~icons/ri/delete-bin-line';
+    import CalendarIcon from '~icons/ri/calendar-line';
 
     let flag : Ref<boolean> = ref(true)
+    const bodyRef = ref<HTMLElement | null>(null)
 
     //define props
     const props = defineProps<{
@@ -49,7 +66,7 @@
         endpoint: string
     }>()
 
-    const fechaCraacion = ref(formatDate(props.records.createdAt))
+    const fechaCraacion = computed(() => formatDate(props.records.createdAt))
 
 
     const store = useCatalogueStore<T>(props.store_id, props.endpoint)()
@@ -59,6 +76,13 @@
     const fields = computed(() => store.editableFields)
     let originalRecord = {} as T;//copiando del registro en caso que se cancele la accion
 
+    // cuando la lista se recarga llega un objeto nuevo en props.records: lo copiamos al estado local.
+    // Si la card está en edición no lo pisamos, para no perder lo que el usuario está escribiendo.
+    watch(() => props.records, (nuevo) => {
+        if (!flag.value) return
+        Object.assign(localRecord, nuevo)
+    })
+
     //delete event(manda emit)
     const onDeleteClick =()=>{
         //llamamos al store para eliminarlo
@@ -66,15 +90,18 @@
     }
 
     //update event(ejecuta la funcion aca)
-    const onUpdateClick = ()=>{
+    const onUpdateClick = async ()=>{
         flag.value = false
         //creamos la copia del registro original
         originalRecord = {...localRecord}
+        // llevamos el foco al primer campo para empezar a escribir directo
+        await nextTick()
+        bodyRef.value?.querySelector('input')?.focus()
     }
 
     //cancel event(ejecuta la funcion aca)
     const onCancelClick = ()=>{
-        Object.assign(localRecord, originalRecord)//sirve para restaurar los valores de un componente  
+        Object.assign(localRecord, originalRecord)//sirve para restaurar los valores de un componente
         flag.value = true;
     }
 
@@ -106,58 +133,157 @@
 </script>
 
 <style scoped>
-    @import url('@/css/variables.css');
-    .card__wrapper{
-        font-family: var( --font-v1);
-        font-style:normal;
+.record-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    font-family: var(--font-v1), system-ui, sans-serif;
+    color: var(--color-text-content);
+    background: var(--color-third);
+    border: 1px solid var(--color-lines);
+    border-radius: 12px;
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+
+.record-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--color-shadows);
+    border-color: var(--color-seccundary);
+}
+
+/* modo edición: borde de acento y un halo suave; se queda quieta (sin levantar) */
+.record-card.is-editing {
+    transform: none;
+    border-color: var(--color-eight);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-eight) 18%, transparent), var(--color-shadows);
+}
+
+/* cabecera */
+.record-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 32px;
+    padding: 12px 14px 0 18px;
+}
+
+.record-card__id {
+    font-family: var(--font-decoration2), system-ui, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-text1);
+    font-variant-numeric: tabular-nums;
+    padding: 2px 8px;
+    background: var(--color-sixth);
+    border-radius: 999px;
+}
+
+.record-card__tools {
+    display: flex;
+    gap: 6px;
+    opacity: .7;
+    transition: opacity .2s ease;
+}
+
+.record-card:hover .record-card__tools,
+.record-card__tools:focus-within {
+    opacity: 1;
+}
+
+.record-card__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-eight);
+    background: color-mix(in srgb, var(--color-eight) 12%, transparent);
+    border-radius: 999px;
+}
+
+.record-card__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: card-dot-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes card-dot-pulse {
+    50% { opacity: .35; }
+}
+
+/* campos */
+.record-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
+    padding: 14px 18px 16px;
+}
+
+/* el primer campo (normalmente el nombre) funciona como título de la card */
+.record-card__body > :first-child :deep(.field__input) {
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+/* pie */
+.record-card__footer {
+    padding: 10px 18px;
+    border-top: 1px solid var(--color-lines);
+}
+
+.record-card__date {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--color-text1);
+}
+
+.record-card__date svg {
+    width: 14px;
+    height: 14px;
+}
+
+/* acciones de edición */
+.record-card__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 0 14px 14px;
+}
+
+.record-card__actions :deep(.act-btn) {
+    height: 34px;
+    padding: 0 14px;
+    font-size: 13px;
+}
+
+.card-actions-enter-active,
+.card-actions-leave-active {
+    transition: opacity .2s ease, transform .2s ease;
+}
+
+.card-actions-enter-from,
+.card-actions-leave-to {
+    opacity: 0;
+    transform: translateY(-4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .record-card,
+    .record-card__dot,
+    .card-actions-enter-active,
+    .card-actions-leave-active {
+        transition: none;
+        animation: none;
     }
-    .card{
-        min-width: 300px;
-        width: 300px;
-        /* height: 260px;
-        max-height: 270px; */
-        /* overflow-y: auto; */
-        color: var(--color-text-conten);
-        border: 2px solid #1B2638;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        border-radius: 25px;
-        background: var(--color-sixth);
-        padding-bottom: 10px;
+
+    .record-card:hover {
+        transform: none;
     }
-    .card_content{
-        display: flex;
-        flex-direction: column;
-        flex-wrap: wrap;
-        text-align: center;
-        gap: 12px;
-        align-items: center;
-        padding: 10px, 14px;
-    }
-    .header_card{
-        text-align: center;
-        display: flex;
-        flex-direction: row;
-        font-family: var( --font-decoration2);
-        /* background: var( --color-sixth); */
-        > h3 {
-            margin-left: 6px;
-            margin-top: 6px;
-            background: var(--color-header-card);
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-        }
-    }
-    .actions{
-        width: 100%;
-        display: flex;
-        flex-direction: row;
-        justify-content: space-around;
-    }
+}
 </style>

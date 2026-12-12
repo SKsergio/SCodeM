@@ -18,7 +18,17 @@
       "EvaluationMagnament": "Evaluations",
       "PeriodMagnament": "Periods",
       "CourseMagnament": "Curses"
-    }
+    },
+    "section": "Menu",
+    "darkMode": "Dark mode",
+    "logout": "Log out",
+    "collapse": "Collapse menu",
+    "expand": "Expand menu",
+    "tenant": "Institution",
+    "tenantPlaceholder": "Select institution",
+    "noOptions": "No institutions",
+    "noResults": "No results",
+    "defaultInstitution": "Instituto Nuevo"
   },
   "buttons": {
     "save": "Save",
@@ -72,5 +82,19 @@
     "label": "Pagination",
     "prev": "Previous page",
     "next": "Next page"
+  },
+  "fields": {
+    "name": "Name",
+    "code": "Code",
+    "description": "Description"
+  },
+  "cards": {
+    "createdAt": "Created on {date}",
+    "editing": "Editing"
+  },
+  "roles": {
+    "ADMIN": "Administrator",
+    "TEACHER": "Teacher",
+    "STUDENT": "Student"
   }
 }

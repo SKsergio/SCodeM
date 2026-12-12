@@ -1,9 +1,5 @@
 <template>
     <div class="conatiner__data_load">
-        <!-- loader -->
-        <div class="loadeer_container" v-if="loading">
-            <Load2Component></Load2Component>
-        </div>
 
         <!-- cabecera -->
         <HeaderComponent
@@ -27,7 +23,6 @@
     import slideStudent from './components/slideStudent.vue';
     import modalCrearEditar from './components/modalCrearEditar.vue';
     import { useStudents } from '@/composables/useStudent';
-    import Load2Component from '@/components/loaders/Load2Component.vue';
     import HeaderComponent from '@/components/templates/HeaderComponent.vue';
     import { ShowDeleteAlert } from '@/components/alerts/DeleteAlert';
     import modalDetailStudents from './components/modalDetailStudents.vue';
@@ -43,7 +38,7 @@
 
     // 2. Proveemos ese estado exacto al hijo
     provide("studentContext", studentState);
-    const { loading, fetchAll, getOntetoEdit, deleteRecord, getDetail } = studentState;
+    const { fetchAll, getOntetoEdit, deleteRecord, getDetail } = studentState;
 
     const handleCreate = () => {
         requestStudentData.value = undefined;

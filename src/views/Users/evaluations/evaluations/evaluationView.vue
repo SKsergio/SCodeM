@@ -1,9 +1,5 @@
 <template>
     <div class="conatiner__data_load">
-        <!-- loader -->
-        <div class="loadeer_container" v-if="loading">
-            <Load2Component></Load2Component>
-        </div>
 
         <!-- cabecera -->
         <HeaderComponent
@@ -42,7 +38,6 @@
     import { useCourse } from '@/composables/useCourse';
     import ModalCrearEditar from './components/modalCrearEditar.vue';
     import HeaderComponent from '@/components/templates/HeaderComponent.vue';
-    import Load2Component from '@/components/loaders/Load2Component.vue';
     import slideEvaluations from './components/slideEvaluations.vue';
     import { ShowDeleteAlert } from '@/components/alerts/DeleteAlert';
     import { type EvaluationEditResponse, type EvaluationFullResponse } from '@/interfaces/evaluations/EvaluationInterface';
@@ -75,7 +70,7 @@
 
 
     provide("evaluationContext", evaluationState);
-    const { loading, fetchAll, deleteRecord, getOntetoEdit, changeStatus, getDetail } = evaluationState
+    const { fetchAll, deleteRecord, getOntetoEdit, changeStatus, getDetail } = evaluationState
 
     const handleCreate = () => {
         requestEvaluationData.value = undefined;
