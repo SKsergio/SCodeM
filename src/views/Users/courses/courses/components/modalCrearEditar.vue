@@ -12,7 +12,7 @@
 
                     <div class="form-group">
                         <label>Degree Detail <span v-if="isEdit" class="hint">(cannot be changed)</span></label>
-                        <Multiselect v-model="newCourse.gradeDetailId" :options="props.degreeDetail" valueProp="id"
+                        <Multiselect v-model="newCourse.academicCycleId" :options="props.academicCycle" valueProp="id"
                             label="fullName" class="custom-select-modal" :searchable="true" :disabled="isEdit"
                             placeholder="Select a specific degree..." noOptionsText="The list is empty"
                             noResultsText="No results found" />
@@ -69,7 +69,7 @@
                     <div class="field-group">
                         <div class="field">
                             <label>Degree Detail</label>
-                            <p>{{ getDegreeDetailName(newCourse.gradeDetailId) }}</p>
+                            <p>{{ getAcademicCycleName(newCourse.academicCycleId) }}</p>
                         </div>
                         <div class="field">
                             <label>Teacher</label>
@@ -118,7 +118,7 @@ import CloseIcon from '~icons/ri/close-large-line'
 import '@vueform/multiselect/themes/default.css';
 import BaseModalComponent from '@/components/modals/BaseModalComponent.vue';
 import { type CatalogueSimpleResponse } from '@/interfaces/Catalogues/CataloguesInterface';
-import { type DegreeDetailSimpleResponse } from '@/interfaces/DegreeDetail/DegreeDetailInterface';
+import { type AcademicCycleSimpleResponse } from '@/interfaces/AcademicCycle/AcademicCycleInterface';
 import { type TeacherSimpleResponse } from '@/interfaces/Teacher/TeacherInterface';
 import { computed, inject, ref, watch } from 'vue';
 import BtnCancelComponent from '@/components/buttons/BtnCancelComponent.vue';
@@ -129,7 +129,7 @@ import { ErrorAlert } from '@/components/alerts/ErrorAlert';
 import { type ApiError } from '@/interfaces/ApiError';
 import { type CourseEditResponse, type CourseRequest } from '@/interfaces/Course/CourseInterface';
 import { useCourse } from '@/composables/useCourse';
-import { useDegreeDetail } from '@/composables/useDegreeDetail';
+import { useAcademicCycle } from '@/composables/useAcademicCycle';
 import { usePeriod } from '@/composables/usePeriod';
 import DateRangeField from '@/components/generics/DateRangeField.vue';
 import { getDateRangeError } from '@/utils/dateRange';
@@ -141,14 +141,14 @@ const {
 } = inject("courseContext") as ReturnType<typeof useCourse>
 
 //instancia propia del modal, solo se usa para consultar el rango de fechas
-const { getRangeDates, dateAvailable } = useDegreeDetail()
+const { getRangeDates, dateAvailable } = useAcademicCycle()
 const { getSelects: getPeriodsOfCourse } = usePeriod()
 
 //PROPS Y EMITS
 const props = defineProps<{
     modelValue: boolean
     course?: CourseEditResponse
-    degreeDetail?: DegreeDetailSimpleResponse[]
+    academicCycle?: AcademicCycleSimpleResponse[]
     teachers?: TeacherSimpleResponse[]
     subjects?: CatalogueSimpleResponse[]
 }>();
@@ -169,7 +169,7 @@ const isEdit = computed(() => !!props.course?.id)
 //INICIALIZACIONES
 const getInitialCourse = (): CourseRequest => ({
     valorityUnity: null as unknown as number,
-    gradeDetailId: null,
+    academicCycleId: null,
     teacherId: null,
     subjectId: null,
     startDate: "",
@@ -181,7 +181,7 @@ const clean_form = () => {
     const initial = getInitialCourse()
     newCourse.value = {
         ...initial,
-        gradeDetailId: isEdit.value ? newCourse.value.gradeDetailId : initial.gradeDetailId,
+        academicCycleId: isEdit.value ? newCourse.value.academicCycleId : initial.academicCycleId,
         subjectId: hasPeriods.value ? newCourse.value.subjectId : initial.subjectId,
     }
 }
@@ -215,13 +215,13 @@ const checkPeriods = async (courseId: number) => {
 //RANGO DE FECHAS DISPONIBLES
 const loadingRange = ref(false)
 
-const findDateRange = async (gradeDetailId: number | null) => {
+const findDateRange = async (academicCycleId: number | null) => {
     dateAvailable.value = undefined
-    if (!gradeDetailId) return
+    if (!academicCycleId) return
 
     loadingRange.value = true
     try {
-        await getRangeDates(gradeDetailId)
+        await getRangeDates(academicCycleId)
     } catch (error) {
         console.error('Error al obtener las fechas disponibles:', error);
         ErrorAlert(error as ApiError)
@@ -230,19 +230,19 @@ const findDateRange = async (gradeDetailId: number | null) => {
     }
 
     //si mientras se esperaba la respuesta el usuario cambio de grado, se descarta
-    if (newCourse.value.gradeDetailId !== gradeDetailId) {
+    if (newCourse.value.academicCycleId !== academicCycleId) {
         dateAvailable.value = undefined
     }
 }
 
-watch(() => newCourse.value.gradeDetailId, findDateRange)
+watch(() => newCourse.value.academicCycleId, findDateRange)
 
 const closeModal = () => {
     show.value = false
 }
 
 const validateForm = (): string | null => {
-    if (!newCourse.value.gradeDetailId) {
+    if (!newCourse.value.academicCycleId) {
         return 'Select a degree detail'
     }
     if (!newCourse.value.teacherId) {
@@ -305,9 +305,9 @@ const sendData = async () => {
 }
 
 //obtener los nombres por id
-const getDegreeDetailName = (id: number | null) => {
+const getAcademicCycleName = (id: number | null) => {
     if (!id) return EMPTY
-    return props.degreeDetail?.find(dg => dg.id === id)?.fullName ?? "sin nombre"
+    return props.academicCycle?.find(dg => dg.id === id)?.fullName ?? "sin nombre"
 }
 
 const getSubjectName = (id: number | null) => {

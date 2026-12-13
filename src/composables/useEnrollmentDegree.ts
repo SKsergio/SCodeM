@@ -44,10 +44,10 @@ export function useEnrollmentDegrees() {
     }
 
     //obtener por grado id
-    const fetcByGradeId = async (degreeDetailId: number) => {
+    const fetcByGradeId = async (academicCycleId: number) => {
         loading.value = true;
         error.value = null;
-        const finalUrl = endpoint + `/grade-detail/${degreeDetailId}`
+        const finalUrl = endpoint + `/academic-cycle/${academicCycleId}`
         try {
             const response = await GetRecords<EnrollmentDegreeSimpleResponse>(finalUrl, {
                 page: pagination.page.value,
@@ -80,7 +80,7 @@ export function useEnrollmentDegrees() {
         try {
             const finalUrl = endpoint + '/batch'
             await SaveRecord(data, finalUrl);
-            await fetcByGradeId(data.gradeDetailId);
+            await fetcByGradeId(data.academicCycleId);
         } catch (e) {
             console.error('Error al crear:', e);
             throw e;
@@ -112,11 +112,11 @@ export function useEnrollmentDegrees() {
         }
     };
 
-    const deleteSpecificRecord = async (idRecord: number, gradeDetailId:number) => {
+    const deleteSpecificRecord = async (idRecord: number, academicCycleId:number) => {
         loading.value = true;
         try {
             await DeleteRecords(idRecord, endpoint);
-            await fetcByGradeId(gradeDetailId);
+            await fetcByGradeId(academicCycleId);
         } catch (e) {
             console.error('Error al eliminar:', e);
             throw e;

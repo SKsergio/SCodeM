@@ -12,7 +12,7 @@
       "StudentMagnament": "Students",
       "ManagerMagnament": "Managers",
       "DegreeMagnament": "Degrees",
-      "DegreeDetailMagnament": "Specific Degrees",
+      "AcademicCycleMagnament": "Academic Cycles",
       "SectionMagnament": "Sections",
       "SubjectMagnament": "Subjects",
       "EvaluationMagnament": "Evaluations",

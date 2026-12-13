@@ -9,15 +9,15 @@ import {//importamos las funciones del crud
 } from '@/services/Catalogues/GenericServices';
 import { usePagination } from "./usePagination";
 //interfaces de maestros
-import { type DegreeDetailRequest, type DegreeDetailResponse, type DegreeDetailSimpleResponse, type DegreeDetailFullResponse, type DegreeDetailEditResponse, type DegreeDetailDateRangeResponse } from "@/interfaces/DegreeDetail/DegreeDetailInterface";
+import { type AcademicCycleRequest, type AcademicCycleResponse, type AcademicCycleSimpleResponse, type AcademicCycleFullResponse, type AcademicCycleEditResponse, type AcademicCycleDateRangeResponse } from "@/interfaces/AcademicCycle/AcademicCycleInterface";
 import { type statusRequest } from "@/interfaces/StatusRequest";
 
-export function useDegreeDetail() {
-    const endpoint = 'core/grade-detail';
-    const records = ref<DegreeDetailResponse[]>([]);
+export function useAcademicCycle() {
+    const endpoint = 'core/academic-cycles';
+    const records = ref<AcademicCycleResponse[]>([]);
     const loading = ref(false);
     const error = ref<String | null>(null);
-    const dateAvailable = ref<DegreeDetailDateRangeResponse>()
+    const dateAvailable = ref<AcademicCycleDateRangeResponse>()
 
     //instanciando la paginacion
     const pagination = usePagination();
@@ -28,7 +28,7 @@ export function useDegreeDetail() {
         error.value = null;
 
         try {
-            const response = await GetRecords<DegreeDetailResponse>(endpoint, {
+            const response = await GetRecords<AcademicCycleResponse>(endpoint, {
                 ...extraParams,
                 page: pagination.page.value,
                 size: pagination.size.value
@@ -45,7 +45,7 @@ export function useDegreeDetail() {
     }
 
     //crear
-    const createRecord = async (data: DegreeDetailRequest) => {
+    const createRecord = async (data: AcademicCycleRequest) => {
         try {
             await SaveRecord(data, endpoint);
             await fetchAll();
@@ -56,9 +56,9 @@ export function useDegreeDetail() {
     }
 
     //editar
-    const updateRecord = async (idRecord: number, data: DegreeDetailRequest): Promise<DegreeDetailResponse> => {
+    const updateRecord = async (idRecord: number, data: AcademicCycleRequest): Promise<AcademicCycleResponse> => {
         try {
-            const record = await PatchRecord<DegreeDetailRequest, DegreeDetailResponse>(idRecord, data, endpoint);
+            const record = await PatchRecord<AcademicCycleRequest, AcademicCycleResponse>(idRecord, data, endpoint);
             await fetchAll();
             return record;
         } catch (e) {
@@ -82,10 +82,10 @@ export function useDegreeDetail() {
     };
 
     //obtener detalle
-    const getDetail = async (idRecord: number): Promise<DegreeDetailFullResponse> => {
+    const getDetail = async (idRecord: number): Promise<AcademicCycleFullResponse> => {
         loading.value = true;
         try {
-            const record = await GetOneRecord<DegreeDetailFullResponse>(endpoint, idRecord);
+            const record = await GetOneRecord<AcademicCycleFullResponse>(endpoint, idRecord);
             return record;
         } catch (e) {
             console.error('Error al obtener:', e);
@@ -96,11 +96,11 @@ export function useDegreeDetail() {
     }
 
     //obtener para eidcion
-    const getOntetoEdit = async (idRecord: number): Promise<DegreeDetailEditResponse> => {
+    const getOntetoEdit = async (idRecord: number): Promise<AcademicCycleEditResponse> => {
         loading.value = true;
         try {
             const fullUrl = endpoint + "/edit";
-            const record = await GetOneRecord<DegreeDetailEditResponse>(fullUrl, idRecord);
+            const record = await GetOneRecord<AcademicCycleEditResponse>(fullUrl, idRecord);
             return record;
         } catch (e) {
             console.error('Error al obtener:', e);
@@ -110,10 +110,10 @@ export function useDegreeDetail() {
         }
     }
 
-    const getSelects = async (): Promise<DegreeDetailSimpleResponse[]> => {
+    const getSelects = async (): Promise<AcademicCycleSimpleResponse[]> => {
         const urlFinal = endpoint + "/all"
         try {
-            const records = await GetAllRecords<DegreeDetailSimpleResponse>(urlFinal);
+            const records = await GetAllRecords<AcademicCycleSimpleResponse>(urlFinal);
             return records;
         } catch (e) {
             console.error('Error al obtener:', e);
@@ -122,10 +122,10 @@ export function useDegreeDetail() {
     }
 
     //cambiar estados
-    const changeStatus = async (idRecord: number, status: statusRequest): Promise<DegreeDetailEditResponse> => {
+    const changeStatus = async (idRecord: number, status: statusRequest): Promise<AcademicCycleEditResponse> => {
         try {
             const urlFinal = endpoint + "/status"
-            const record = await PatchRecord<statusRequest, DegreeDetailEditResponse>(idRecord, status, urlFinal);
+            const record = await PatchRecord<statusRequest, AcademicCycleEditResponse>(idRecord, status, urlFinal);
             await fetchAll();
             return record;
         } catch (e) {
@@ -135,10 +135,10 @@ export function useDegreeDetail() {
     }
 
     //obtener fecha disponible dentro del rango
-    const getRangeDates = async (idGradeDetail: number) => {
+    const getRangeDates = async (idAcademicCycle: number) => {
         try {
             const urlFinal = endpoint + "/range-dates"
-            const response = await GetOneRecord<DegreeDetailDateRangeResponse>(urlFinal, idGradeDetail);
+            const response = await GetOneRecord<AcademicCycleDateRangeResponse>(urlFinal, idAcademicCycle);
             dateAvailable.value = response;
         } catch (e) {
             console.error('Error al obtener:', e);

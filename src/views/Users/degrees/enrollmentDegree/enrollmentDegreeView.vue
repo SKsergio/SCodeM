@@ -27,8 +27,8 @@
     import HeaderDetailComponent from '@/components/templates/HeaderDetailComponent.vue';
     import { useEnrollmentDegrees } from '@/composables/useEnrollmentDegree';
     import Load2Component from '@/components/loaders/Load2Component.vue';
-    import { useDegreeDetail } from '@/composables/useDegreeDetail';
-    import { type DegreeDetailFullResponse } from '@/interfaces/DegreeDetail/DegreeDetailInterface';
+    import { useAcademicCycle } from '@/composables/useAcademicCycle';
+    import { type AcademicCycleFullResponse } from '@/interfaces/AcademicCycle/AcademicCycleInterface';
     import { type CatalogueSimpleResponse } from '@/interfaces/Catalogues/CataloguesInterface';
     import { type TeacherSimpleResponse } from '@/interfaces/Teacher/TeacherInterface';
     import slideEnrollmentDegree from './components/slideEnrollmentDegree.vue';
@@ -45,7 +45,7 @@
     const currentDetailId = ref<number | null>();
     const idFormUrl = route.query.detailId;
 
-    const getInitialDegreeDetail = (): DegreeDetailFullResponse => ({
+    const getInitialAcademicCycle = (): AcademicCycleFullResponse => ({
         id: null as unknown as number,
         ability: null as unknown as number,
         totalStudents: 0,
@@ -56,20 +56,21 @@
         endDate: '',
         section: null as unknown as CatalogueSimpleResponse,
         degree: null as unknown as CatalogueSimpleResponse,
-        tutor: null as unknown as TeacherSimpleResponse
+        tutor: null as unknown as TeacherSimpleResponse,
+        studyPlan: null
     })
 
     const enrollmentState = useEnrollmentDegrees();
-    const degreeDetail = useDegreeDetail();
+    const academicCycle = useAcademicCycle();
 
     // Instanciamos el servicio de estudiantes
     const { getSelects } = useStudents();
-    const { getDetail } = degreeDetail;
+    const { getDetail } = academicCycle;
 
     provide("enrollmentContext", enrollmentState);
     const { loading, fetcByGradeId, createBatchEnrolls, deleteSpecificRecord } = enrollmentState
 
-    const detailDegree = ref<DegreeDetailFullResponse>(getInitialDegreeDetail());
+    const detailDegree = ref<AcademicCycleFullResponse>(getInitialAcademicCycle());
     const alumnosPreInscritos = ref<StudentSimpleResponse[]>([]);
 
     // Función asíncrona que usará el Multiselect en el hijo
@@ -109,7 +110,7 @@
     const handleGenerateEnrollment = async () => {
         const ids_studenrs: number[] = alumnosPreInscritos.value.map(st => st.id)
         const payload: BatchEnrollmentRequestDTO = {
-            gradeDetailId: detailDegree.value.id,
+            academicCycleId: detailDegree.value.id,
             studentIds: ids_studenrs
         }
         try {
@@ -137,7 +138,7 @@
 
     function returnPage() {
         router.push({
-            name: 'DegreeDetailMagnament', 
+            name: 'AcademicCycleMagnament', 
         });
     }
 

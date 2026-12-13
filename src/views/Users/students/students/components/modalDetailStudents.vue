@@ -79,7 +79,7 @@ const getInitialFullEvaluation = (): StudentFullResponse => ({
     email: '',
     age: 0,
     currentDegree: '',
-    gradeDetailId: 0,
+    academicCycleId: 0,
 });
 
 const newStudent = ref<StudentFullResponse>(getInitialFullEvaluation());
@@ -118,8 +118,8 @@ watch(
     () => props.modelValue,
     (isOpen) => {
         // Si se abre el modal y ya tenemos los IDs listos, disparamos
-        if (isOpen && props.studentFull?.id && props.studentFull?.gradeDetailId) {
-            getAcademicReport(props.studentFull.id, props.studentFull.gradeDetailId);
+        if (isOpen && props.studentFull?.id && props.studentFull?.academicCycleId) {
+            getAcademicReport(props.studentFull.id, props.studentFull.academicCycleId);
         }
     }
 );

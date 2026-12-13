@@ -1,5 +1,5 @@
 <template>
-    <BaseModalComponent v-model="show" :title="$t(props.degreeDetail ? 'modals.cycle.edit' : 'modals.cycle.create')" :custom-class="'modal-width-pt theme-modal-manager'">
+    <BaseModalComponent v-model="show" :title="$t(props.academicCycle ? 'modals.cycle.edit' : 'modals.cycle.create')" :custom-class="'modal-width-pt theme-modal-manager'">
         <CloseIcon class="icon_close" @click="closeModal" />
 
         <div class="form_container">
@@ -9,37 +9,45 @@
                     <div class="form-group">
                         <label>Academic Degree</label>
 
-                        <Multiselect v-model="newDegreeDetail.degreeId" :options="props.degrees" valueProp="id"
+                        <Multiselect v-model="newAcademicCycle.degreeId" :options="props.degrees" valueProp="id"
                             label="name" class="custom-select-modal" :searchable="true" placeholder="select a degree..."
                             noOptionsText="The list is empty" noResultsText="No results found" />
                     </div>
 
                     <div class="form-group">
                         <label>Section</label>
-                        <Multiselect v-model="newDegreeDetail.sectionId" class="custom-select-modal"
+                        <Multiselect v-model="newAcademicCycle.sectionId" class="custom-select-modal"
                             :options="props.sections" valueProp="id" label="name" :searchable="true"
                             placeholder="select a section..." />
                     </div>
 
                     <div class="form-group">
                         <label>Tutor in charge</label>
-                        <Multiselect v-model="newDegreeDetail.tutorId" class="custom-select-modal"
+                        <Multiselect v-model="newAcademicCycle.tutorId" class="custom-select-modal"
                             :options="props.tutors" valueProp="id" label="fullName" :searchable="true"
                             placeholder="select a tutor..." />
+                    </div>
+
+                    <div class="form-group" v-if="usesStudyPlan">
+                        <label>Study Plan</label>
+                        <Multiselect v-model="newAcademicCycle.studyPlanId" class="custom-select-modal"
+                            :options="studyPlanOptions" valueProp="id" label="label" :searchable="true"
+                            :loading="loadingPlans" placeholder="select a study plan..."
+                            noOptionsText="El nivel del grado no tiene planes de estudio" noResultsText="No results found" />
                     </div>
                 </section>
 
                 <section class="inputs_modal">
                     <div class="input__ct">
                         <label for="ability">Start Date</label>
-                        <VueDatePicker v-model="newDegreeDetail.startDate" locale="es" format="yyyy-MM-dd"
+                        <VueDatePicker v-model="newAcademicCycle.startDate" locale="es" format="yyyy-MM-dd"
                             model-type="yyyy-MM-dd" :teleport="true" class="picker" :enable-time-picker="false"
                             auto-apply />
                     </div>
 
                     <div class="input__ct">
                         <label for="year">End Date</label>
-                        <VueDatePicker v-model="newDegreeDetail.endDate" locale="es" format="yyyy-MM-dd"
+                        <VueDatePicker v-model="newAcademicCycle.endDate" locale="es" format="yyyy-MM-dd"
                             model-type="yyyy-MM-dd" :teleport="true" class="picker" :enable-time-picker="false"
                             auto-apply />
                     </div>
@@ -49,7 +57,7 @@
                     <div class="input__ct">
                         <label for="ability">Ability</label>
                         <input class="input_st" type="number" max="50" min="0" id="ability"
-                            v-model.number="newDegreeDetail.ability">
+                            v-model.number="newAcademicCycle.ability">
                     </div>
                 </section>
             </div>
@@ -64,15 +72,19 @@
                         <div class="field-row">
                             <div class="field">
                                 <label>Degree Name</label>
-                                <p>{{ getDegreeName(newDegreeDetail.degreeId) }}</p>
+                                <p>{{ getDegreeName(newAcademicCycle.degreeId) }}</p>
                             </div>
                             <div class="field">
                                 <label>Section Name</label>
-                                <p>{{ getSectionName(newDegreeDetail.sectionId) }}</p>
+                                <p>{{ getSectionName(newAcademicCycle.sectionId) }}</p>
                             </div>
                             <div class="field">
                                 <label>Tutor Name</label>
-                                <p>{{ getTutorName(newDegreeDetail.tutorId) }}</p>
+                                <p>{{ getTutorName(newAcademicCycle.tutorId) }}</p>
+                            </div>
+                            <div class="field" v-if="usesStudyPlan">
+                                <label>Study Plan</label>
+                                <p>{{ getStudyPlanName(newAcademicCycle.studyPlanId) }}</p>
                             </div>
                         </div>
                     </div>
@@ -83,12 +95,12 @@
                         <div class="field-row">
                             <div class="field half">
                                 <label>Fecha Inicio</label>
-                                <p>{{ newDegreeDetail.startDate }}</p>
+                                <p>{{ newAcademicCycle.startDate }}</p>
                             </div>
 
                             <div class="field half">
                                 <label>Fecha Fin</label>
-                                <p>{{ newDegreeDetail.endDate }}</p>
+                                <p>{{ newAcademicCycle.endDate }}</p>
                             </div>
                         </div>
                     </div>
@@ -97,7 +109,7 @@
                         <div class="field-row">
                             <div class="field half">
                                 <label>Ability</label>
-                                <p>{{ newDegreeDetail.ability }}</p>
+                                <p>{{ newAcademicCycle.ability }}</p>
                             </div>
                         </div>
                     </div>
@@ -123,7 +135,7 @@ import VueDatePicker from '@vuepic/vue-datepicker'
 import '@vuepic/vue-datepicker/dist/main.css'
 import BaseModalComponent from '@/components/modals/BaseModalComponent.vue';
 import { type CatalogueSimpleResponse } from '@/interfaces/Catalogues/CataloguesInterface';
-import { type DegreeDetailEditResponse, type DegreeDetailRequest } from '@/interfaces/DegreeDetail/DegreeDetailInterface';
+import { type AcademicCycleEditResponse, type AcademicCycleRequest } from '@/interfaces/AcademicCycle/AcademicCycleInterface';
 import { type TeacherSimpleResponse } from '@/interfaces/Teacher/TeacherInterface';
 import { computed, inject, ref, watch } from 'vue';
 import BtnCancelComponent from '@/components/buttons/BtnCancelComponent.vue';
@@ -131,19 +143,28 @@ import BtnSaveComponent from '@/components/buttons/BtnSaveComponent.vue';
 import BtnCleanComponent from '@/components/buttons/BtnCleanComponent.vue';
 import { ShowCreateAlert } from '@/components/alerts/createAlert';
 import { ErrorAlert } from '@/components/alerts/ErrorAlert';
-import type { useDegreeDetail } from '@/composables/useDegreeDetail';
+import type { useAcademicCycle } from '@/composables/useAcademicCycle';
+import { useDegree } from '@/composables/useDegree';
+import { useEducationLevel } from '@/composables/useEducationLevel';
+import { useStudyPlan } from '@/composables/useStudyPlan';
+import { type StudyPlanSimpleResponse } from '@/interfaces/StudyPlan/StudyPlanInterface';
 import { type ApiError } from '@/interfaces/ApiError';
 
 //inyeccion de funcines
 const {
     createRecord,
     updateRecord
-} = inject("degreDetailContext") as ReturnType<typeof useDegreeDetail>
+} = inject("academicCycleContext") as ReturnType<typeof useAcademicCycle>
+
+//para saber si el nivel educativo del grado usa planes de estudio
+const { getOntetoEdit: getDegreeToEdit } = useDegree()
+const { getOntetoEdit: getLevelToEdit } = useEducationLevel()
+const { getSelects: getStudyPlans } = useStudyPlan()
 
 //PROPS Y EMITS
 const props = defineProps<{
     modelValue: boolean
-    degreeDetail?: DegreeDetailEditResponse | null
+    academicCycle?: AcademicCycleEditResponse | null
     degrees?: CatalogueSimpleResponse[]
     sections?: CatalogueSimpleResponse[]
     tutors?: TeacherSimpleResponse[]
@@ -162,30 +183,32 @@ const show = computed({
 })
 
 //INICIALIZACIONES
-const getInitialDegreeDetail = (): DegreeDetailRequest => ({
+const getInitialAcademicCycle = (): AcademicCycleRequest => ({
     ability: null as unknown as number,
     startDate: '',
     endDate: '',
     degreeId: null,
     tutorId: null,
-    sectionId: null
+    sectionId: null,
+    studyPlanId: null
 })
-const newDegreeDetail = ref<DegreeDetailRequest>(getInitialDegreeDetail());
+const newAcademicCycle = ref<AcademicCycleRequest>(getInitialAcademicCycle());
 
 const clean_form = () => {
-    newDegreeDetail.value = getInitialDegreeDetail()
+    newAcademicCycle.value = getInitialAcademicCycle()
 }
 
 watch(
     () => props.modelValue,
     (isOpen) => {
         if (isOpen) {
-            if (isOpen && props.degreeDetail) {
+            if (isOpen && props.academicCycle) {
 
-                const { ...cleanData } = props.degreeDetail;
+                const { ...cleanData } = props.academicCycle;
 
-                newDegreeDetail.value = {
+                newAcademicCycle.value = {
                     ...cleanData,
+                    studyPlanId: cleanData.studyPlanId ?? null,
                 };
             } else {
                 clean_form();
@@ -196,39 +219,85 @@ watch(
     }
 )
 
+//PLAN DE ESTUDIOS: obligatorio solo si el nivel del grado lo usa, y debe ser de ese mismo nivel
+const usesStudyPlan = ref(false)
+const loadingPlans = ref(false)
+const studyPlans = ref<StudyPlanSimpleResponse[]>([])
+
+const studyPlanOptions = computed(() =>
+    studyPlans.value.map(sp => ({ id: sp.id, label: `${sp.name} (${sp.version})` }))
+)
+
+watch(() => newAcademicCycle.value.degreeId, async (degreeId) => {
+    usesStudyPlan.value = false
+    studyPlans.value = []
+    if (!degreeId) {
+        newAcademicCycle.value.studyPlanId = null
+        return
+    }
+    loadingPlans.value = true
+    try {
+        const degree = await getDegreeToEdit(degreeId)
+        const level = await getLevelToEdit(degree.educationLevelId)
+        const plans = level.usesStudyPlan ? await getStudyPlans(degree.educationLevelId) : []
+        //si mientras cargaba se cambió de grado, se descarta la respuesta
+        if (newAcademicCycle.value.degreeId !== degreeId) return
+
+        usesStudyPlan.value = level.usesStudyPlan
+        studyPlans.value = plans
+        //el backend rechaza un plan si el nivel no lo usa o si es de otro nivel
+        const planId = newAcademicCycle.value.studyPlanId
+        if (planId && !plans.some(sp => sp.id === planId)) {
+            newAcademicCycle.value.studyPlanId = null
+        }
+    } catch (error) {
+        console.error('No se pudo obtener el plan de estudios del grado', error)
+    } finally {
+        if (newAcademicCycle.value.degreeId === degreeId) loadingPlans.value = false
+    }
+}, { immediate: true })
+
+const getStudyPlanName = (id: number | null) => {
+    if (!id) return
+    return studyPlanOptions.value.find(sp => sp.id === id)?.label ?? "sin nombre"
+}
+
 const closeModal = () => {
     show.value = false
 }
 
 const validateForm = (): string | null => {
     // Validar campos requeridos no estén vacíos
-    if (!newDegreeDetail.value.degreeId) {
+    if (!newAcademicCycle.value.degreeId) {
         return 'Selecciona un grado académico'
     }
-    if (!newDegreeDetail.value.sectionId) {
+    if (!newAcademicCycle.value.sectionId) {
         return 'Selecciona una sección'
     }
-    if (!newDegreeDetail.value.tutorId) {
+    if (!newAcademicCycle.value.tutorId) {
         return 'Selecciona un tutor'
+    }
+    if (usesStudyPlan.value && !newAcademicCycle.value.studyPlanId) {
+        return 'Selecciona un plan de estudios'
     }
 
     // Validar que ability no esté vacío y no sea mayor a 50
-    if (newDegreeDetail.value.ability === null || newDegreeDetail.value.ability === undefined) {
+    if (newAcademicCycle.value.ability === null || newAcademicCycle.value.ability === undefined) {
         return 'La capacidad es requerida'
     }
-    if (newDegreeDetail.value.ability > 50) {
+    if (newAcademicCycle.value.ability > 50) {
         return 'La capacidad no puede ser mayor a 50'
     }
-    if (newDegreeDetail.value.ability < 0) {
+    if (newAcademicCycle.value.ability < 0) {
         return 'La capacidad no puede ser menor a 0'
     }
 
 
     //VALIDAR QUE LAS FECHAS NO ESTEN VACIAS
-    if (!newDegreeDetail.value.startDate) {
+    if (!newAcademicCycle.value.startDate) {
         return 'Selecciona una fecha de inicio'
     }
-    if (!newDegreeDetail.value.endDate) {
+    if (!newAcademicCycle.value.endDate) {
         return 'Selecciona una fecha de fin'
     }
 
@@ -237,10 +306,10 @@ const validateForm = (): string | null => {
 
 const saveData = async () => {
     try {
-        if (props.degreeDetail?.id) {
-            await updateRecord(props.degreeDetail.id, newDegreeDetail.value)
+        if (props.academicCycle?.id) {
+            await updateRecord(props.academicCycle.id, newAcademicCycle.value)
         } else {
-            await createRecord(newDegreeDetail.value)
+            await createRecord(newAcademicCycle.value)
         }
     } catch (error) {
         console.log("ocurrio un error: " + error);

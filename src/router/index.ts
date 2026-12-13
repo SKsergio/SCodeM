@@ -12,7 +12,7 @@ import ClassroomsView from '@/views/Users/degrees/classroom/ClassroomsView.vue'
 import SujectView from '@/views/Users/degrees/subject/SubjectView.vue'
 import FileTypeView from '@/views/Users/administration/fileType/FileTypeView.vue'
 import TeacherView from '@/views/Users/administration/teachers/TeacherView.vue'
-import SpecificDegreeView from '@/views/Users/degrees/specificDegrees/specificDegreeView.vue'
+import AcademicCycleView from '@/views/Users/degrees/academicCycles/AcademicCycleView.vue'
 import PeriodView from '@/views/Users/courses/periods/PeriodView.vue'
 import CourseView from '@/views/Users/courses/courses/courseView.vue'
 import EvaluationView from '@/views/Users/evaluations/evaluations/evaluationView.vue'
@@ -77,7 +77,7 @@ const routes: Array<RouteRecordRaw> = [
                     { path: 'degrees', name: 'DegreeMagnament', component: DegreeView },
                     { path: 'section', name: 'SectionMagnament', component: SectionView },
                     { path: 'enrollment', name: 'EnrollmentDegreeMagnament', component: EnrollmentDegreeView },
-                    { path: 'degreeDetail', name: 'DegreeDetailMagnament', component: SpecificDegreeView },
+                    { path: 'academicCycles', name: 'AcademicCycleMagnament', component: AcademicCycleView },
                     { path: 'classroom', name: 'ClassroomsMagnament', component: ClassroomsView },
                     { path: 'subject', name: 'SubjectMagnament', component: SujectView },
                     { path: 'educationLevels', name: 'EducationLevelMagnament', component: EducationLevelView },

@@ -38,7 +38,7 @@ export interface TeacherSimpleResponse{
 }
 //interfaz para fullResponse
 export interface TeacherFullResponse extends TeacherResponse{
-   assignedGrades: []//aaca luego ira el tipo de simpleResponseDegreeDetail,
+   assignedGrades: []//aaca luego ira el tipo de simpleResponseAcademicCycle,
    assignedCourses: []//aca tambien ira luego la interfaz correcta.
 }
 

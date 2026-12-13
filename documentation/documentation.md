@@ -29,7 +29,7 @@ La navegación vive bajo `/dashboard` (protegido por login) y se organiza así (
   - Grados (`degrees`)
   - Secciones (`section`)
   - Matrícula por grado / Enrollment (`enrollment`)
-  - Detalle específico de grado (`degreeDetail`)
+  - Ciclos académicos (`academicCycles`)
   - Aulas / Classrooms (`classroom`)
   - Materias / Subjects (`subject`)
 - **Cursos (courses)**

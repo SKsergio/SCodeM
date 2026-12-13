@@ -1,12 +1,12 @@
 import { StatusEnum } from "@/enum/StatusEnum"
 import { type CatalogueSimpleResponse } from "../Catalogues/CataloguesInterface"
-import { type DegreeDetailSimpleResponse } from "../DegreeDetail/DegreeDetailInterface"
+import { type AcademicCycleSimpleResponse } from "../AcademicCycle/AcademicCycleInterface"
 import { type TeacherSimpleResponse } from "../Teacher/TeacherInterface"
 
 //interfaz de request
 export interface CourseRequest {
     valorityUnity: number,
-    gradeDetailId: number | null,
+    academicCycleId: number | null,
     teacherId: number | null,
     subjectId: number | null,
     startDate: string,
@@ -19,7 +19,7 @@ export interface CourseResoponse{
     name: string,
     code: string,
     teacherName: string,
-    gradeDetailName: string,
+    academicCycleName: string,
     subjectName: string,
     totalStudents: number,
     status: StatusEnum,
@@ -30,8 +30,8 @@ export interface CourseResoponse{
 }
 
 //interfaz para response simple
-export interface CourseSimpleResponse extends Omit<CourseResoponse, "teacherName, gradeDetailName, subjectName, startDate, endDate, valorityUnity">{
-    gradeDetailId: number | null,
+export interface CourseSimpleResponse extends Omit<CourseResoponse, "teacherName, academicCycleName, subjectName, startDate, endDate, valorityUnity">{
+    academicCycleId: number | null,
 }
 
 export interface CourseFullResponse{
@@ -39,7 +39,7 @@ export interface CourseFullResponse{
     name: string,
     code: string,
     teacher: TeacherSimpleResponse,
-    gradeDetail: DegreeDetailSimpleResponse,
+    academicCycle: AcademicCycleSimpleResponse,
     subject: CatalogueSimpleResponse,
     totalStudents: number,
     availableSlots: number,

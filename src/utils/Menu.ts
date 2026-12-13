@@ -38,7 +38,7 @@ export const menuItems: MenuItems[] = [
         icon: InboxIcon,
         soons: [
             {  name: 'DegreeMagnament' },
-            { name: 'DegreeDetailMagnament' },
+            { name: 'AcademicCycleMagnament' },
             { name: 'SectionMagnament' },
             { name: 'SubjectMagnament' },
             { name: 'EducationLevelMagnament' },

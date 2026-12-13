@@ -2,11 +2,11 @@ import { StatusEnum } from "@/enum/StatusEnum"
 
 export interface EnrollmentDegreeRequest {
     studentId: number,
-    gradeDetailId: number
+    academicCycleId: number
 }
 
 export interface BatchEnrollmentRequestDTO{
-    gradeDetailId: number,
+    academicCycleId: number,
     studentIds: number[]
 }
 

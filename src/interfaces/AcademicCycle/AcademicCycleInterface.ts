@@ -1,19 +1,21 @@
 import { StatusEnum } from "@/enum/StatusEnum"
 import { type CatalogueSimpleResponse } from "../Catalogues/CataloguesInterface"
 import { type TeacherSimpleResponse } from "../Teacher/TeacherInterface"
+import { type StudyPlanSimpleResponse } from "../StudyPlan/StudyPlanInterface"
 
 //interfaz de request
-export interface DegreeDetailRequest {
+export interface AcademicCycleRequest {
     ability: number,
     startDate: string;
     endDate: string;
     degreeId: number | null,
     tutorId: number | null,
-    sectionId: number | null
+    sectionId: number | null,
+    studyPlanId: number | null      // obligatorio solo si el nivel del grado usa planes de estudio
 }
 
 //interfaz para response
-export interface DegreeDetailResponse{
+export interface AcademicCycleResponse{
     id:number,
     ability: number,
     year: number,
@@ -24,19 +26,20 @@ export interface DegreeDetailResponse{
     status: StatusEnum,
     sectionName: string,
     degreeName: string,
-    tutorName: string
+    tutorName: string,
+    studyPlanName: string | null    // ej. "Básica (2027)"
 }
 
 //interfaz para rango de fechas
-export interface DegreeDetailDateRangeResponse{
+export interface AcademicCycleDateRangeResponse{
     startDate: string;
     endDate: string;
 }
 
-export interface DegreeDetailSimpleResponse extends Omit<DegreeDetailResponse, "ability, year">{
+export interface AcademicCycleSimpleResponse extends Omit<AcademicCycleResponse, "ability, year">{
 }
 
-export interface DegreeDetailFullResponse{
+export interface AcademicCycleFullResponse{
     id:number,
     ability: number,
     totalStudents: number,
@@ -47,13 +50,14 @@ export interface DegreeDetailFullResponse{
     endDate: string;
     section: CatalogueSimpleResponse,
     degree: CatalogueSimpleResponse,
-    tutor: TeacherSimpleResponse
+    tutor: TeacherSimpleResponse,
+    studyPlan: StudyPlanSimpleResponse | null
 }
 
-export interface DegreeDetailEditResponse extends DegreeDetailRequest{
+export interface AcademicCycleEditResponse extends AcademicCycleRequest{
     id: number; 
 }
 
-export interface DegreeDetailTableRow extends Omit<DegreeDetailResponse, "sectionName, degreeName">{
+export interface AcademicCycleTableRow extends Omit<AcademicCycleResponse, "sectionName, degreeName">{
     actions?: string; 
 }

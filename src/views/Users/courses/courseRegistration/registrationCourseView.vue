@@ -27,7 +27,7 @@
     import HeaderDetailComponent from '@/components/templates/HeaderDetailComponent.vue';
     import { useRegistrationCourses } from '@/composables/useCourseRegistration';
     import Load2Component from '@/components/loaders/Load2Component.vue';
-    import { type DegreeDetailSimpleResponse } from '@/interfaces/DegreeDetail/DegreeDetailInterface';
+    import { type AcademicCycleSimpleResponse } from '@/interfaces/AcademicCycle/AcademicCycleInterface';
     import { type CatalogueSimpleResponse } from '@/interfaces/Catalogues/CataloguesInterface';
     import { type TeacherSimpleResponse } from '@/interfaces/Teacher/TeacherInterface';
 
@@ -52,7 +52,7 @@
         name: '',
         code: '',
         teacher: null as unknown as TeacherSimpleResponse,
-        gradeDetail: null as unknown as DegreeDetailSimpleResponse,
+        academicCycle: null as unknown as AcademicCycleSimpleResponse,
         subject: null as unknown as CatalogueSimpleResponse,
         totalStudents: 0,
         availableSlots: 0,

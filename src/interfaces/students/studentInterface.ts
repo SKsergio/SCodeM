@@ -35,7 +35,7 @@ export interface StudentSimpleResponse{
 }
 //interfaz para fullResponse
 export interface StudentFullResponse extends StudentResponse{
-    gradeDetailId: number,
+    academicCycleId: number,
 }
 
 //interfaz para tabla

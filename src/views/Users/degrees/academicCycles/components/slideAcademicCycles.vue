@@ -55,8 +55,8 @@
     import { ref, inject } from 'vue';
     import { useRouter } from 'vue-router';
     import { type ColumnDefinition } from '@/interfaces/templates/TableInterface';
-    import { type DegreeDetailTableRow } from '@/interfaces/DegreeDetail/DegreeDetailInterface';
-    import type { useDegreeDetail } from '@/composables/useDegreeDetail';
+    import { type AcademicCycleTableRow } from '@/interfaces/AcademicCycle/AcademicCycleInterface';
+    import type { useAcademicCycle } from '@/composables/useAcademicCycle';
     import FilterWrapper from '@/components/templates/FilterWrapper.vue';
     import FilterComponent from '@/components/generics/FilterComponent.vue';
     import TableGridComponent from '@/components/templates/TableGridComponent.vue';
@@ -76,7 +76,7 @@
         pagination,
         fetchAll,
         loading
-    } = inject('degreDetailContext') as ReturnType<typeof useDegreeDetail>;
+    } = inject('academicCycleContext') as ReturnType<typeof useAcademicCycle>;
 
     //VARIABLES
     const showFilters = ref(false);
@@ -96,11 +96,12 @@
 
 
     //tabla
-    const columns: ColumnDefinition<DegreeDetailTableRow>[] = [
+    const columns: ColumnDefinition<AcademicCycleTableRow>[] = [
         { key: 'id', label: 'ID' },
         { key: 'fullName', label: 'Name' },
         { key: 'code', label: 'Degree Code' },
         { key: 'tutorName', label: 'Tutor' },
+        { key: 'studyPlanName', label: 'Study Plan' },
         { key: 'ability', label: 'Ability' },
         { key: 'startDate', label: 'Start Date' },
         { key: 'endDate', label: 'End Date' },
@@ -108,19 +109,19 @@
         { key: 'actions', label: 'Actions' }
     ];
 
-    function editRow(record:DegreeDetailTableRow) {
+    function editRow(record:AcademicCycleTableRow) {
         emit('edit', record.id)
     }
 
-    function deleteRow(record:DegreeDetailTableRow) {
+    function deleteRow(record:AcademicCycleTableRow) {
         emit('delete', record.id)
     }
 
-    function toggleStatus(record: DegreeDetailTableRow) {
+    function toggleStatus(record: AcademicCycleTableRow) {
         emit('toggle-status', record.id, record.status)
     }
     
-    function openInscriptions(record: DegreeDetailTableRow) {
+    function openInscriptions(record: AcademicCycleTableRow) {
         router.push({
         name: 'EnrollmentDegreeMagnament', 
             query: { 

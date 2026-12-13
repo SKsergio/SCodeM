@@ -21,7 +21,7 @@
             v-model="isModalOpen" 
             @emitido="fetchAll()" 
             :course="requestCourseData"
-            :degree-detail="degreeSpecificList"
+            :academic-cycle="academicCycleList"
             :teachers="teacherList"
             :subjects="subjectList">
         </ModalCrearEditar>
@@ -33,7 +33,7 @@
     import { useCourse } from '@/composables/useCourse';
     import { useCatalogue } from '@/composables/useCatalogue';
     import { useTeachers } from '@/composables/useTeachers';
-    import { useDegreeDetail } from '@/composables/useDegreeDetail';
+    import { useAcademicCycle } from '@/composables/useAcademicCycle';
     import ModalCrearEditar from './components/modalCrearEditar.vue';
     import HeaderComponent from '@/components/templates/HeaderComponent.vue';
     import slideCourse from './components/slideCourse.vue';
@@ -41,7 +41,7 @@
     import { type TeacherSimpleResponse } from '@/interfaces/Teacher/TeacherInterface';
     import { type CatalogueSimpleResponse } from '@/interfaces/Catalogues/CataloguesInterface';
     import { type CourseEditResponse } from '@/interfaces/Course/CourseInterface';
-    import { type DegreeDetailSimpleResponse } from '@/interfaces/DegreeDetail/DegreeDetailInterface';
+    import { type AcademicCycleSimpleResponse } from '@/interfaces/AcademicCycle/AcademicCycleInterface';
     import { StatusEnum } from '@/enum/StatusEnum';
     import { type statusRequest } from '@/interfaces/StatusRequest';
     import { CloseRecordAlert } from '@/components/alerts/CloseRecord';
@@ -54,12 +54,12 @@
     const requestCourseData = ref<CourseEditResponse>();
 
     //servicios para selects
-    const degreeSpecificService = useDegreeDetail();
+    const academicCycleService = useAcademicCycle();
     const tutorsService = useTeachers();
     const subjectsService = useCatalogue<CatalogueSimpleResponse>("subjects");
 
     //selects
-    const degreeSpecificList = ref<DegreeDetailSimpleResponse[]>([]);
+    const academicCycleList = ref<AcademicCycleSimpleResponse[]>([]);
     const teacherList = ref<TeacherSimpleResponse[]>([]);
     const subjectList = ref<CatalogueSimpleResponse[]>([]);
 
@@ -118,13 +118,13 @@
     onMounted(async () => {
         try {
             await fetchAll();
-            const [degreeSpecific, teachers, subjects] = await Promise.all([
-                degreeSpecificService.getSelects(),
+            const [academicCycles, teachers, subjects] = await Promise.all([
+                academicCycleService.getSelects(),
                 tutorsService.getSelects(),
                 subjectsService.getSelects(),
             ])
 
-            degreeSpecificList.value = degreeSpecific;
+            academicCycleList.value = academicCycles;
             teacherList.value = teachers;
             subjectList.value = subjects;
 

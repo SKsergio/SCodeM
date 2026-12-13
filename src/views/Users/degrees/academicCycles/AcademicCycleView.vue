@@ -5,13 +5,13 @@
         <HeaderComponent :show-add="true" :title="'Ciclos Academicos'" @open-modal="handleCreate"></HeaderComponent>
 
         <!-- contendedor -->
-        <slideSpecificDegree @edit="handleEdit" @delete="handleDelete" @toggle-status="handleStatus"></slideSpecificDegree>
+        <slideAcademicCycles @edit="handleEdit" @delete="handleDelete" @toggle-status="handleStatus"></slideAcademicCycles>
 
         <!-- modal de editar y crear -->
         <ModalCrearEditar
             v-model="isModalOpen" 
             @emitido="fetchAll()" 
-            :degree-detail="requestDegreeDetailData"
+            :academic-cycle="requestAcademicCycleData"
             :degrees="degreesList"
             :sections="sectionsList"
             :tutors="tutorsList">
@@ -24,13 +24,13 @@
     import { useCatalogue } from '@/composables/useCatalogue';
     import ModalCrearEditar from './components/modalCrearEditar.vue';
     import HeaderComponent from '@/components/templates/HeaderComponent.vue';
-    import slideSpecificDegree from './components/slideSpecificDegree.vue';
-    import { useDegreeDetail } from '@/composables/useDegreeDetail';
+    import slideAcademicCycles from './components/slideAcademicCycles.vue';
+    import { useAcademicCycle } from '@/composables/useAcademicCycle';
     import { ShowDeleteAlert } from '@/components/alerts/DeleteAlert';
     import { type TeacherSimpleResponse } from '@/interfaces/Teacher/TeacherInterface';
     import { type CatalogueSimpleResponse } from '@/interfaces/Catalogues/CataloguesInterface';
     import { useTeachers } from '@/composables/useTeachers';
-    import { type DegreeDetailEditResponse } from '@/interfaces/DegreeDetail/DegreeDetailInterface';
+    import { type AcademicCycleEditResponse } from '@/interfaces/AcademicCycle/AcademicCycleInterface';
     import { StatusEnum } from '@/enum/StatusEnum';
     import { type statusRequest } from '@/interfaces/StatusRequest';
     import { CloseRecordAlert } from '@/components/alerts/CloseRecord';
@@ -39,8 +39,8 @@
     import { type ApiError } from '@/interfaces/ApiError.js';
 
     const isModalOpen = ref(false);
-    const degreeDetailState = useDegreeDetail();
-    const requestDegreeDetailData = ref<DegreeDetailEditResponse>();
+    const academicCycleState = useAcademicCycle();
+    const requestAcademicCycleData = ref<AcademicCycleEditResponse>();
 
     const degreeService = useCatalogue<CatalogueSimpleResponse>("degrees")
     const sectionsService = useCatalogue<CatalogueSimpleResponse>("sections")
@@ -51,11 +51,11 @@
     const sectionsList = ref<CatalogueSimpleResponse[]>([]);
     const tutorsList = ref<TeacherSimpleResponse[]>([]);
 
-    provide("degreDetailContext", degreeDetailState);
-    const { fetchAll, deleteRecord, getOntetoEdit, changeStatus} = degreeDetailState
+    provide("academicCycleContext", academicCycleState);
+    const { fetchAll, deleteRecord, getOntetoEdit, changeStatus} = academicCycleState
 
     const handleCreate = () => {
-        requestDegreeDetailData.value = undefined;
+        requestAcademicCycleData.value = undefined;
 
         isModalOpen.value = true;
     }
@@ -64,7 +64,7 @@
     const handleEdit = async(id:number)=> {
         try {
             const data = await getOntetoEdit(id);
-            requestDegreeDetailData.value = data;
+            requestAcademicCycleData.value = data;
             
             isModalOpen.value = true;
         } catch (error) {

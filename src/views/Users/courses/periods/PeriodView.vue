@@ -42,7 +42,7 @@ const requestPeriodData = ref<PeriodEditResponse>();
 provide("periodContext", periodState);
 const { fetchAll, getOntetoEdit, deleteRecord, changeStatus } = periodState;
 
-//servicio de degreeDetail
+//servicio de academicCycle
 const courseService = useCourse();
 const courseList = ref<CourseSimpleResponse[]>([]);
 
