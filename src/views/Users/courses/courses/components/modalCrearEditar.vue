@@ -336,18 +336,6 @@ const getTeacherName = (id: number | null) => {
     border-radius: 12px;
 }
 
-.form-group label,
-.input__ct label {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--color-text-content);
-}
-
-.hint {
-    font-weight: 400;
-    color: var(--color-text1);
-}
-
 /* previsualizador */
 .previsualizar {
     position: sticky;

@@ -35,6 +35,11 @@
 
                     <template #cell-actions="{ row }">
                         <div class="actions">
+                            <button class="btn btn-sm btn-icon btn-soft-success" v-tooltip="'Materias del plan'"
+                                aria-label="Materias del plan" @click="emit('subjects', row)">
+                                <IconBook />
+                            </button>
+
                             <button class="btn btn-sm btn-icon btn-soft-primary" v-tooltip="$t('buttons.update')"
                                 :aria-label="$t('buttons.update')" @click="emit('edit', row.id)">
                                 <IconPencil />
@@ -73,6 +78,7 @@
     import BtnFilterComponent from '@/components/buttons/BtnFilterComponent.vue';
     import IconPencil from '~icons/ri/pencil-line';
     import IconDelete from '~icons/ri/delete-bin-line';
+    import IconBook from '~icons/ri/book-open-line';
 
     const {
         records,
@@ -87,7 +93,8 @@
 
     const emit = defineEmits<{
         (e: 'edit', id: number): void,
-        (e: 'delete', id: number): void
+        (e: 'delete', id: number): void,
+        (e: 'subjects', plan: StudyPlanResponse): void
     }>();
 
     const filterConfig = computed<FilterConfig[]>(() => [

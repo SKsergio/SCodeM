@@ -5,7 +5,9 @@
       "students": "Students",
       "degrees": "Degrees",
       "evaluations": "Evaluations",
-      "courses": "Courses"
+      "courses": "Courses",
+      "configuration": "configuration"
+
     },
     "routes": {
       "TeacherMagnament": "Teachers",
@@ -20,7 +22,8 @@
       "PeriodSchemeMagnament": "Period Schemes",
       "CourseMagnament": "Curses",
       "EducationLevelMagnament": "Education Levels",
-      "StudyPlanMagnament": "Study Plans"
+      "StudyPlanMagnament": "Study Plans",
+      "CourseTypeMagnament": "Course Types"
     },
     "section": "Menu",
     "darkMode": "Dark mode",
@@ -93,6 +96,10 @@
     "studyPlan": {
       "create": "Register study plan",
       "edit": "Edit study plan"
+    },
+    "courseType": {
+      "create": "Register course type",
+      "edit": "Edit course type"
     }
   },
   "pagination": {

@@ -1,0 +1,359 @@
+/* =====================================================================
+   UI KIT INTERNO
+   Piezas visuales reutilizables. Se importa globalmente en main.ts,
+   así que basta con poner la clase en el HTML: no hace falta copiar CSS
+   al <style scoped> del componente.
+
+   Índice
+     1. Formularios: labels, hint, filas de campos
+     2. Switch (interruptor booleano)
+     3. switch_field: fila compacta con texto + switch
+     4. option_tile: tarjeta grande para opciones booleanas
+     5. badge: etiquetas Sí/No y de estado (tablas)
+     6. code_chip: código monoespaciado
+     7. flag_list: lista de atributos activos/inactivos (previews)
+
+   Todos los colores salen de variables.css, así que respetan el tema
+   claro/oscuro. El color de acento es --color-eight.
+   ===================================================================== */
+
+
+/* ---------------------------------------------------------------------
+   1. FORMULARIOS
+   Los labels solo se estilizan dentro de .panel_col (el diseño nuevo de
+   modales) para no alterar los modales antiguos.
+
+   <section class="box_panel panel_col">
+     <div class="input__ct">
+       <label for="x">Nombre <span class="hint">(máx. 100)</span></label>
+       <input class="input_st" id="x">
+     </div>
+   </section>
+   --------------------------------------------------------------------- */
+.panel_col .form-group,
+.input__ct.full {
+    width: 100%;
+}
+
+.panel_col .form-group label,
+.panel_col .input__ct label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text-content);
+}
+
+/* texto secundario: límites, ayudas, descripciones */
+.hint {
+    font-weight: 400;
+    color: var(--color-text1);
+}
+
+/* fila de campos que se reparte el ancho y se apila si no cabe
+   <div class="row_fields">
+     <div class="input__ct grow">…</div>   ocupa el espacio sobrante
+     <div class="input__ct small">…</div>  campo corto (códigos, años)
+   </div> */
+.row_fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.row_fields .input__ct {
+    width: auto;
+}
+
+.row_fields .grow {
+    flex: 1 1 220px;
+}
+
+.row_fields .small {
+    flex: 0 1 160px;
+}
+
+
+/* ---------------------------------------------------------------------
+   2. SWITCH
+   Un checkbox nativo con forma de interruptor. Sigue siendo un
+   <input type="checkbox">, así que v-model, teclado y lectores de
+   pantalla funcionan igual.
+
+   <input type="checkbox" class="switch" role="switch" v-model="valor">
+   --------------------------------------------------------------------- */
+.switch {
+    appearance: none;
+    flex-shrink: 0;
+    position: relative;
+    width: 42px;
+    height: 24px;
+    margin: 0;
+    border-radius: 999px;
+    background: var(--color-lines);
+    cursor: pointer;
+    transition: background-color .2s ease;
+}
+
+.switch::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
+    transition: transform .2s ease;
+}
+
+.switch:checked {
+    background: var(--color-eight);
+}
+
+.switch:checked::after {
+    transform: translateX(18px);
+}
+
+.switch:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-eight) 25%, transparent);
+}
+
+.switch:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+
+/* ---------------------------------------------------------------------
+   3. SWITCH_FIELD: fila compacta (un booleano suelto dentro de un panel)
+
+   <label class="switch_field" for="x">
+     <span class="switch_field__text">
+       <span class="switch_field__label">Usa plan de estudios</span>
+       <span class="hint">Descripción corta.</span>
+     </span>
+     <input type="checkbox" id="x" class="switch" role="switch" v-model="valor">
+   </label>
+   --------------------------------------------------------------------- */
+.switch_field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    cursor: pointer;
+}
+
+.switch_field__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12px;
+}
+
+.switch_field__label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text-content);
+}
+
+
+/* ---------------------------------------------------------------------
+   4. OPTION_TILE: tarjeta grande (varios booleanos con más peso visual)
+   Se resalta sola cuando su switch está marcado (:has), no hace falta
+   bindear ninguna clase.
+
+   <div class="option_list">
+     <label class="option_tile" for="x">
+       <span class="option_tile__icon"><IconoCualquiera /></span>
+       <span class="option_tile__text">
+         <span class="option_tile__title">Emite certificado</span>
+         <span class="option_tile__desc">Descripción corta.</span>
+       </span>
+       <input type="checkbox" id="x" class="switch" role="switch" v-model="valor">
+     </label>
+   </div>
+   --------------------------------------------------------------------- */
+.option_list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.option_tile {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    border: 1px solid var(--color-lines);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: border-color .2s ease, background-color .2s ease;
+}
+
+.option_tile:hover {
+    border-color: color-mix(in srgb, var(--color-eight) 50%, var(--color-lines));
+}
+
+.option_tile:has(.switch:checked) {
+    border-color: var(--color-eight);
+    background: color-mix(in srgb, var(--color-eight) 10%, transparent);
+}
+
+.option_tile:has(.switch:disabled) {
+    cursor: not-allowed;
+    opacity: .6;
+}
+
+.option_tile__icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    font-size: 19px;
+    color: var(--color-text1);
+    background: var(--color-sixth);
+    transition: color .2s ease, background-color .2s ease;
+}
+
+.option_tile:has(.switch:checked) .option_tile__icon {
+    color: var(--color-eight);
+    background: color-mix(in srgb, var(--color-eight) 18%, transparent);
+}
+
+.option_tile__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+}
+
+.option_tile__title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text-content);
+}
+
+.option_tile__desc {
+    font-size: 12px;
+    color: var(--color-text1);
+}
+
+
+/* ---------------------------------------------------------------------
+   5. BADGE: etiqueta en forma de píldora (celdas de tabla, estados)
+
+   <span class="badge" :class="row.activo ? 'badge--yes' : 'badge--no'">
+     {{ row.activo ? 'Sí' : 'No' }}
+   </span>
+   --------------------------------------------------------------------- */
+.badge {
+    display: inline-block;
+    padding: 2px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.badge--yes {
+    color: var(--btn-success);
+    background: var(--btn-success-soft);
+}
+
+.badge--no {
+    color: var(--color-text1);
+    background: var(--color-sixth);
+}
+
+.badge--warning {
+    color: var(--btn-warning);
+    background: var(--btn-warning-soft);
+}
+
+.badge--danger {
+    color: var(--btn-danger);
+    background: var(--btn-danger-soft);
+}
+
+
+/* ---------------------------------------------------------------------
+   6. CODE_CHIP: códigos cortos (REG, EB, …)
+
+   <span class="code_chip">{{ row.code }}</span>              tabla
+   <span class="code_chip code_chip--accent">REG</span>        preview
+   --------------------------------------------------------------------- */
+.code_chip {
+    display: inline-block;
+    font-family: ui-monospace, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    padding: 2px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--color-lines);
+    color: var(--color-text-content);
+}
+
+.code_chip--accent {
+    letter-spacing: .06em;
+    padding: 3px 10px;
+    color: var(--color-eight);
+    border-color: color-mix(in srgb, var(--color-eight) 45%, transparent);
+}
+
+
+/* ---------------------------------------------------------------------
+   7. FLAG_LIST: lista de atributos activos/inactivos (previsualizadores)
+
+   <ul class="flag_list">
+     <li class="flag_item" :class="{ 'flag_item--on': valor }">
+       <component :is="valor ? CheckIcon : CrossIcon" class="flag_item__icon" />
+       Emite certificado
+     </li>
+   </ul>
+   --------------------------------------------------------------------- */
+.flag_list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.flag_item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--color-text1);
+}
+
+.flag_item__icon {
+    flex-shrink: 0;
+    font-size: 16px;
+}
+
+.flag_item--on {
+    color: var(--color-text-content);
+    font-weight: 600;
+}
+
+.flag_item--on .flag_item__icon {
+    color: var(--btn-success);
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+    .switch,
+    .switch::after,
+    .option_tile,
+    .option_tile__icon {
+        transition: none;
+    }
+}

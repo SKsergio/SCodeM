@@ -14,7 +14,7 @@
                 <TableGridComponent :rows="records" :columns="columns" :length="totalElements" :loading="loading">
 
                     <template #cell-usesStudyPlan="{ row }">
-                        <span class="plan_badge" :class="row.usesStudyPlan ? 'plan_badge--yes' : 'plan_badge--no'">
+                        <span class="badge" :class="row.usesStudyPlan ? 'badge--yes' : 'badge--no'">
                             {{ row.usesStudyPlan ? 'Sí' : 'No' }}
                         </span>
                     </template>
@@ -123,23 +123,5 @@
     display: flex;
     padding: 40px;
     border-radius: 25px 5px 25px 5px;
-}
-
-.plan_badge {
-    display: inline-block;
-    padding: 2px 10px;
-    font-size: 12px;
-    font-weight: 600;
-    border-radius: 999px;
-}
-
-.plan_badge--yes {
-    color: var(--btn-success);
-    background: var(--btn-success-soft);
-}
-
-.plan_badge--no {
-    color: var(--color-text1);
-    background: var(--color-sixth);
 }
 </style>

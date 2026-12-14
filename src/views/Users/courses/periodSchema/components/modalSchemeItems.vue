@@ -269,11 +269,6 @@ const onDelete = async (item: PeriodSchemeItemResponse) => {
     margin: 0;
 }
 
-.hint {
-    font-weight: 400;
-    color: var(--color-text1);
-}
-
 .weight_panel {
     gap: 10px;
 }

@@ -4,6 +4,7 @@ import IconCap from '~icons/ri/graduation-cap-fill'
 import IdentificationIcon from '~icons/ri/profile-fill'
 import InboxIcon from '~icons/ri/shadow-line'
 import TrophyIcon from '~icons/ri/trophy-fill'
+import ToolsLine from '~icons/ri/tools-line'
 import CalendarDaysIcon from '~icons/ri/calendar-todo-fill'
 
 export const menuItems: MenuItems[] = [
@@ -37,12 +38,9 @@ export const menuItems: MenuItems[] = [
         roles: ['ADMIN'],
         icon: InboxIcon,
         soons: [
-            {  name: 'DegreeMagnament' },
+            { name: 'DegreeMagnament' },
             { name: 'AcademicCycleMagnament' },
             { name: 'SectionMagnament' },
-            { name: 'SubjectMagnament' },
-            { name: 'EducationLevelMagnament' },
-            { name: 'StudyPlanMagnament' },
         ],
 
         amount: 6,
@@ -70,7 +68,21 @@ export const menuItems: MenuItems[] = [
         soons: [
             {  name: 'PeriodMagnament' },
             {  name: 'CourseMagnament' },
-            {  name: 'PeriodSchemeMagnament' },
         ]
+    },
+
+    {
+        label: 'configuration',
+        roles: ['ADMIN', 'TEACHER', 'STUDENT'],
+        icon: ToolsLine,
+        soons: [
+            { name: 'PeriodSchemeMagnament' },
+            { name: 'EducationLevelMagnament' },
+            { name: 'StudyPlanMagnament' },
+            { name: 'SubjectMagnament' },
+            { name: 'CourseTypeMagnament' },
+        ],
+        amount: 5,
+        hadSoons: true
     },
 ]

@@ -333,18 +333,6 @@ const sendData = async () => {
     grid-area: 1 / 1 / 3 / 2;
 }
 
-.form-group label,
-.input__ct label {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--color-text-content);
-}
-
-.hint {
-    font-weight: 400;
-    color: var(--color-text1);
-}
-
 .previsualizar {
     align-self: start;
 }

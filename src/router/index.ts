@@ -20,6 +20,7 @@ import StudentView from '@/views/Users/students/students/studentView.vue'
 import EnrollmentDegreeView from '@/views/Users/degrees/enrollmentDegree/enrollmentDegreeView.vue'
 import EducationLevelView from '@/views/Users/degrees/educationLevel/EducationLevelView.vue'
 import StudyPlanView from '@/views/Users/degrees/studyPlan/StudyPlanView.vue'
+import CourseTypeView from '@/views/Users/config/courseType/CourseTypeView.vue'
 import RegistrationCourseView from '@/views/Users/courses/courseRegistration/registrationCourseView.vue'
 
 // Importación de la vista de Login
@@ -28,7 +29,6 @@ import ManagerView from '@/views/Users/students/managers/ManagerView.vue'
 import CompleteInfoManager from '@/views/Users/students/managerStudents/CompleteInfoManager.vue'
 
 const routes: Array<RouteRecordRaw> = [
-    // 1. RUTA DE LOGIN (Independiente, no usa el DashboardLayout)
     {
         path: '/login',
         name: 'Login',
@@ -75,13 +75,10 @@ const routes: Array<RouteRecordRaw> = [
                 children: [
                     { path: '', redirect: { name: 'DegreeMagnament' } },
                     { path: 'degrees', name: 'DegreeMagnament', component: DegreeView },
-                    { path: 'section', name: 'SectionMagnament', component: SectionView },
                     { path: 'enrollment', name: 'EnrollmentDegreeMagnament', component: EnrollmentDegreeView },
                     { path: 'academicCycles', name: 'AcademicCycleMagnament', component: AcademicCycleView },
                     { path: 'classroom', name: 'ClassroomsMagnament', component: ClassroomsView },
                     { path: 'subject', name: 'SubjectMagnament', component: SujectView },
-                    { path: 'educationLevels', name: 'EducationLevelMagnament', component: EducationLevelView },
-                    { path: 'studyPlans', name: 'StudyPlanMagnament', component: StudyPlanView }
                 ]
             },
             {
@@ -91,7 +88,6 @@ const routes: Array<RouteRecordRaw> = [
                     { path: 'periods', name: 'PeriodMagnament', component: PeriodView },
                     { path: 'registrationCourses', name: 'RegistrationCoursesMagnament', component: RegistrationCourseView },
                     { path: 'courses', name: 'CourseMagnament', component: CourseView },
-                    { path: 'periodSchemes', name: 'PeriodSchemeMagnament', component: PeriodSchemaView }
                 ]
             },
             {
@@ -99,6 +95,17 @@ const routes: Array<RouteRecordRaw> = [
                 name: 'evaluations',
                 children: [
                     { path: 'evaluations', name: 'EvaluationMagnament', component: EvaluationView },
+                ]
+            },
+            {
+                path: 'configuration',
+                name: 'configuration',
+                children: [
+                    { path: 'educationLevels', name: 'EducationLevelMagnament', component: EducationLevelView },
+                    { path: 'studyPlans', name: 'StudyPlanMagnament', component: StudyPlanView },
+                    { path: 'periodSchemes', name: 'PeriodSchemeMagnament', component: PeriodSchemaView },
+                    { path: 'section', name: 'SectionMagnament', component: SectionView },
+                    { path: 'courseTypes', name: 'CourseTypeMagnament', component: CourseTypeView },
                 ]
             }
         ],

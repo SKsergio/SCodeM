@@ -5,7 +5,8 @@
       "students": "Estudiantes",
       "degrees": "Grados",
       "evaluations": "Evaluaciones",
-      "courses": "Cursos"
+      "courses": "Cursos",
+      "configuration": "Configuración"
     },
     "routes": {
       "TeacherMagnament": "Maestros",
@@ -20,7 +21,8 @@
       "PeriodSchemeMagnament": "Esquemas de Periodos",
       "CourseMagnament": "Cursos",
       "EducationLevelMagnament": "Niveles Educativos",
-      "StudyPlanMagnament": "Planes de Estudio"
+      "StudyPlanMagnament": "Planes de Estudio",
+      "CourseTypeMagnament": "Tipos de Curso"
     },
     "section": "Menú",
     "darkMode": "Modo oscuro",
@@ -93,6 +95,10 @@
     "studyPlan": {
       "create": "Registrar plan de estudios",
       "edit": "Editar plan de estudios"
+    },
+    "courseType": {
+      "create": "Registrar tipo de curso",
+      "edit": "Editar tipo de curso"
     }
   },
   "pagination": {

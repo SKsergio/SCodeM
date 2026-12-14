@@ -206,26 +206,6 @@ const sendData = async () => {
 </style>
 
 <style scoped>
-.form-group,
-.input__ct.full {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    width: 100%;
-}
-
-.form-group label,
-.input__ct label {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--color-text-content);
-}
-
-.hint {
-    font-weight: 400;
-    color: var(--color-text1);
-}
-
 .previsualizar {
     align-self: start;
 }

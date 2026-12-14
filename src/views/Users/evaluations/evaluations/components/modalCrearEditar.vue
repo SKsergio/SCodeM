@@ -354,8 +354,4 @@ const getCourseName = (id: number | null) => {
     width: 100%;
 }
 
-.hint {
-    font-weight: 400;
-    color: var(--color-text1);
-}
 </style>

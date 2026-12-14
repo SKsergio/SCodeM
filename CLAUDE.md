@@ -57,4 +57,4 @@ To add a module, copy an existing one end to end:
 - **Table**: `TableGridComponent` is generic (`generic="T"`). It takes `columns` and `rows`, and per-cell slots named `#cell-<key>`.
 - **Icons**: `unplugin-icons` with the Iconify `ri` set, imported as `~icons/ri/...`. `autoInstall` is on.
 - **Path alias**: `@/` maps to `src/`.
-- **Global CSS**: lives in `src/css/` and is imported in `main.ts`. The tooltip directive `v-tooltip` is registered globally.
+- **Global CSS**: lives in `src/css/` and is imported in `main.ts`. Reusable UI pieces (switch, switch_field, option_tile, badge, code_chip, flag_list, row_fields, hint) live in `src/css/ui-kit.css`, with markup examples in its comments: use those classes instead of copying CSS into `<style scoped>`. The tooltip directive `v-tooltip` is registered globally.

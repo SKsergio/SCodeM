@@ -24,6 +24,7 @@ const i18n = createI18n({
 import './css/normalice.css'
 import './css/layaout.css'
 import './css/globalClases.css'
+import './css/ui-kit.css'
 import './css/alertDelete.css'
 import './css/modales.css'
 

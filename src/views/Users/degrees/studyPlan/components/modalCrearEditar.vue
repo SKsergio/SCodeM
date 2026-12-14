@@ -310,42 +310,8 @@ const sendData = async () => {
 </style>
 
 <style scoped>
-.form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    width: 100%;
-}
-
-.row_fields {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
-}
-
-.row_fields .input__ct {
-    width: auto;
-}
-
-.row_fields .grow {
-    flex: 1 1 220px;
-}
-
-.row_fields .small {
-    flex: 0 1 160px;
-}
-
-.form-group label,
-.input__ct label {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--color-text-content);
-}
-
 .hint {
     font-size: 12px;
-    font-weight: 400;
-    color: var(--color-text1);
 }
 
 .previsualizar {

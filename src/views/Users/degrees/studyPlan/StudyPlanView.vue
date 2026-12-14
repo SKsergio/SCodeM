@@ -6,13 +6,18 @@
         </HeaderComponent>
 
         <!-- contenedor -->
-        <slideStudyPlans :education-levels="allLevels" @edit="handleEdit" @delete="handleDelete">
+        <slideStudyPlans :education-levels="allLevels" @edit="handleEdit" @delete="handleDelete"
+            @subjects="handleSubjects">
         </slideStudyPlans>
 
         <!-- modal de editar y crear -->
         <modalCrearEditar v-model="isModalOpen" :plan="requestPlanData" :education-levels="studyPlanLevels"
             :period-schemes="periodSchemeList">
         </modalCrearEditar>
+
+        <!-- materias del plan (malla curricular) -->
+        <modalPlanSubjects v-model="isSubjectsOpen" :plan="subjectsPlan" :period-schemes="periodSchemeList">
+        </modalPlanSubjects>
     </div>
 </template>
 
@@ -20,13 +25,14 @@
 import { onMounted, provide, ref } from 'vue';
 import slideStudyPlans from './components/slideStudyPlans.vue';
 import modalCrearEditar from './components/modalCrearEditar.vue';
+import modalPlanSubjects from './components/modalPlanSubjects.vue';
 import HeaderComponent from '@/components/templates/HeaderComponent.vue';
 import { useStudyPlan } from '@/composables/useStudyPlan';
 import { useEducationLevel } from '@/composables/useEducationLevel';
 import { useCatalogue } from '@/composables/useCatalogue';
 import { ShowDeleteAlert } from '@/components/alerts/DeleteAlert';
 import { ErrorAlert } from '@/components/alerts/ErrorAlert';
-import { type StudyPlanEditResponse } from '@/interfaces/StudyPlan/StudyPlanInterface';
+import { type StudyPlanEditResponse, type StudyPlanResponse } from '@/interfaces/StudyPlan/StudyPlanInterface';
 import { type CatalogueSimpleResponse } from '@/interfaces/Catalogues/CataloguesInterface';
 import { type ApiError } from '@/interfaces/ApiError';
 
@@ -62,6 +68,15 @@ const handleEdit = async (id: number) => {
 
 const handleDelete = (id: number) => {
     ShowDeleteAlert(() => deleteRecord(id));
+}
+
+//materias del plan
+const isSubjectsOpen = ref(false);
+const subjectsPlan = ref<StudyPlanResponse | null>(null);
+
+const handleSubjects = (plan: StudyPlanResponse) => {
+    subjectsPlan.value = plan;
+    isSubjectsOpen.value = true;
 }
 
 onMounted(async () => {
