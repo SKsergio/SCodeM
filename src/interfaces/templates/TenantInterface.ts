@@ -22,7 +22,9 @@ export interface TenantSimpleResponse{
     nit:string
 }
 
+// Una membresía del usuario (colegio + rol). El accessId es lo que se manda a auth/switch-tenant.
 export interface userTenantSummaryDTO{
+    accessId: number,
     tenantId: number,
     tenantName: string,
     roleName:string

@@ -8,6 +8,10 @@
             <div class="form_wrapper">
                 <h3 class="section-title">INFORMACIÓN DEL ENCARGADO</h3>
 
+                <!-- solo en el alta: si la persona ya existe en el colegio se le agrega el perfil -->
+                <PersonLookupComponent v-if="!props.managerData" ref="lookupRef" profile="manager"
+                    :selected="selectedPerson" @select="applyPerson" @clear="clean_form" />
+
                 <section class="names box_panel">
                     <div class="input__ct">
                         <label for="first_name">Primer Nombre</label>
@@ -57,7 +61,7 @@
 
                 <section class="documents box_panel">
                     <div class="sc1">
-                        <label>Photo</label>
+                        <label>Photo <span v-if="selectedPerson" class="hint">(opcional: ya tiene foto)</span></label>
                         <ImageInputComponent @image="handleImageFromChild" :preview_photo="false"></ImageInputComponent>
                     </div>
 
@@ -170,6 +174,9 @@
 
 <script setup lang="ts">
     import { computed, ref, inject, watch } from 'vue';
+    import PersonLookupComponent from '@/components/inputs/PersonLookupComponent.vue';
+    import { personFormFields } from '@/composables/usePeople';
+    import { type PersonSearchResponse } from '@/interfaces/InstitutionalPerson';
     import { Gender } from '@/enum/GenderEnum';
     import CloseIcon from '~icons/ri/close-large-line'
     import VueDatePicker from '@vuepic/vue-datepicker'
@@ -221,9 +228,26 @@
     const prefijo = import.meta.env.VITE_BASE_URL;
 
 
+    // persona ya registrada a la que se le agrega este perfil (null = persona nueva)
+    const selectedPerson = ref<PersonSearchResponse | null>(null);
+    const lookupRef = ref<InstanceType<typeof PersonLookupComponent> | null>(null);
+
     const clean_form = () => {
         newManager.value = getInitialManager();
         photoPreview.value = ''
+        selectedPerson.value = null
+        lookupRef.value?.resetLookup()
+    }
+
+    // prellena con los datos de la persona encontrada; lo que se envíe la actualiza en todos sus perfiles
+    const applyPerson = (person: PersonSearchResponse) => {
+        selectedPerson.value = person;
+        newManager.value = {
+            ...newManager.value,
+            ...personFormFields(person),
+            dui: person.dui ?? '',
+        };
+        photoPreview.value = person.routePhoto ? `${prefijo}${person.routePhoto}` : '';
     }
 
 

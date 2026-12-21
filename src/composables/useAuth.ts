@@ -1,7 +1,7 @@
 import { ref, computed } from 'vue';
 import { httPost } from '@/services/api';
 import { decodeJwt } from '@/utils/jwt';
-import type { LoginRequest, LoginResponse, JwtPayload, AuthUser } from '@/interfaces/Auth/LoginInterface';
+import type { LoginRequest, LoginResponse, JwtPayload, AuthUser, SwitchTenantRequest } from '@/interfaces/Auth/LoginInterface';
 import { type userTenantSummaryDTO } from '@/interfaces/templates/TenantInterface';
 import { GetAllRecords } from '@/services/Catalogues/GenericServices';
 
@@ -59,15 +59,19 @@ export const useAuth = () => {
         }
     };
 
-    const switchTenant = async (targetTenantId: number): Promise<boolean> => {
-        // Ya estamos en ese tenant: no tiene sentido pegarle al backend de nuevo.
-        if (targetTenantId === tenantId.value) {
+    // El perfil activo no viaja en el JWT: se identifica por tenantId + role del token.
+    const isCurrentAccess = (access: userTenantSummaryDTO): boolean =>
+        access.tenantId === tenantId.value && access.roleName === role.value;
+
+    // Cambia de perfil (colegio + rol). El backend lo guarda como último perfil usado,
+    const switchTenant = async (access: userTenantSummaryDTO): Promise<boolean> => {
+        if (isCurrentAccess(access)) {
             return true;
         }
 
         try {
-            const payload = { targetTenantId };
-            const response = await httPost<{ targetTenantId: number }, LoginResponse>('auth/switch-tenant', payload);
+            const payload: SwitchTenantRequest = { accessId: access.accessId };
+            const response = await httPost<SwitchTenantRequest, LoginResponse>('auth/switch-tenant', payload);
 
             if (response.token) {
                 const decoded = decodeJwt<JwtPayload>(response.token);
@@ -154,6 +158,7 @@ export const useAuth = () => {
         hasPermission,
         hasRole,
         getTenantByUser,
+        isCurrentAccess,
         currentTenantId: computed(() => tenantId.value)
     };
 };

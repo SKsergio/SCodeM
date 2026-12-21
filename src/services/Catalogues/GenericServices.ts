@@ -71,7 +71,6 @@ export async function DeleteRecords(recordID: number, url: string): Promise<void
 //function to update one record generic
 export async function PatchRecord<TReq, TRes>(recordID: number, data: TReq, url: string): Promise<TRes> {
     try {
-        console.log(recordID);
         const response = await httpPatch<TReq, TRes>(`${url}/${recordID}`, data);
         return response;
     } catch (error) {
@@ -83,7 +82,6 @@ export async function PatchRecord<TReq, TRes>(recordID: number, data: TReq, url:
 //PUT RECORD
 export async function PutRecord<TReq, TRes>(recordID: number, data: TReq, url: string): Promise<TRes> {
     try {
-        console.log(recordID);
         const response = await httpPut<TReq, TRes>(`${url}/${recordID}`, data);
         return response;
     } catch (error) {

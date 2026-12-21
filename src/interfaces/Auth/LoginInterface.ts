@@ -1,9 +1,10 @@
+import type { userTenantSummaryDTO } from '@/interfaces/templates/TenantInterface';
+
 export interface LoginRequest {
     email: string;
     password: string;
 }
 
-// 2. Identidad Global (Refleja exactamente lo que manda el backend)
 export interface GlobalUser {
     id: number;
     email: string;
@@ -15,6 +16,12 @@ export interface LoginResponse {
     expiresInMs: number;
     user: GlobalUser;
     firstLogin: boolean;
+    currentAccess: userTenantSummaryDTO | null;
+    accesses: userTenantSummaryDTO[];
+}
+
+export interface SwitchTenantRequest {
+    accessId: number;
 }
 
 export interface JwtPayload{
@@ -28,7 +35,6 @@ export interface JwtPayload{
     uid: number;
 }
 
-// 3. Usuario resuelto en el frontend: identidad global + claims del token decodificado
 export interface AuthUser extends GlobalUser {
     role: string;
     permissions: string[];

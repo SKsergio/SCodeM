@@ -1,7 +1,7 @@
-import { type InstitutionarPersonInterface } from "../InstitutionalPerson";
+import { type InstitutionarPersonInterface, type PersonProfileRequest } from "../InstitutionalPerson";
 
 //interfaz para request
-export interface TeacherRequest extends Omit<InstitutionarPersonInterface, 'id'>{
+export interface TeacherRequest extends Omit<InstitutionarPersonInterface, 'id'>, PersonProfileRequest{
     firstName: string,
     secondName: string,
     firstLastName: string,

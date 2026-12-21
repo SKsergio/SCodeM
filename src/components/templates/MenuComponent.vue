@@ -27,10 +27,20 @@
         <footer class="menu__footer">
             <div v-if="tenantsAvailable.length > 1" class="menu__tenant">
                 <span class="menu__field-label">{{ $t('menu.tenant') }}</span>
-                <Multiselect v-model="targetTenant" :options="tenantsAvailable" valueProp="tenantId" label="tenantName"
+                <!-- el valor es el accessId (colegio + rol): un usuario puede tener varios perfiles en el mismo colegio -->
+                <Multiselect v-model="targetAccess" :options="tenantsAvailable" valueProp="accessId" label="tenantName"
                     class="custom-select-modal" :searchable="true" :can-clear="false" openDirection="top"
                     :placeholder="$t('menu.tenantPlaceholder')" :noOptionsText="$t('menu.noOptions')"
-                    :noResultsText="$t('menu.noResults')" />
+                    :noResultsText="$t('menu.noResults')">
+                    <template #singlelabel="{ value }">
+                        <div class="multiselect-single-label">
+                            {{ value.tenantName }} · {{ $te(`roles.${value.roleName}`) ? $t(`roles.${value.roleName}`) : value.roleName }}
+                        </div>
+                    </template>
+                    <template #option="{ option }">
+                        {{ option.tenantName }} · {{ $te(`roles.${option.roleName}`) ? $t(`roles.${option.roleName}`) : option.roleName }}
+                    </template>
+                </Multiselect>
             </div>
 
             <label class="menu__theme" :title="isMiniMenu ? $t('menu.darkMode') : undefined">
@@ -75,10 +85,11 @@ import '@vueform/multiselect/themes/default.css';
 // el estado del layout (tema, menú mini, menú móvil) vive en useLayout
 const { isDark, isMiniMenu, isMenuHidden, toggleCollapsed } = useLayout()
 const items = ref<MenuItems[]>([])
-const { logout, currentUser, switchTenant, currentTenantId, getTenantByUser } = useAuth();
+const { logout, currentUser, switchTenant, currentTenantId, getTenantByUser, isCurrentAccess } = useAuth();
 
 const tenantsAvailable = ref<userTenantSummaryDTO[]>([]);
-const targetTenant: Ref<number> = ref(currentTenantId.value ?? 0);
+// accessId del perfil seleccionado; se fija cuando llega la lista de perfiles
+const targetAccess: Ref<number | null> = ref(null);
 
 // nombre de la institución actual (tenant); si no se conoce, el template usa el nombre por defecto.
 // Los textos se traducen con $t en el template: vue-i18n está en modo legacy (no usar useI18n()).
@@ -98,10 +109,11 @@ const userInitials = computed(() => {
 
 const roleKey = computed(() => `roles.${currentUser.value?.role ?? ''}`);
 
-//chequear cambio de tenant
-watch(() => targetTenant.value, async (newVal: number) => {
-    if (newVal && newVal !== currentTenantId.value) {
-        await switchTenant(newVal);
+//chequear cambio de perfil
+watch(() => targetAccess.value, async (newVal) => {
+    const access = tenantsAvailable.value.find(a => a.accessId === newVal);
+    if (access && !isCurrentAccess(access)) {
+        await switchTenant(access);
     }
 })
 
@@ -113,6 +125,7 @@ onMounted(async () => {
     //obtener todos los tenants
     try {
         tenantsAvailable.value = await getTenantByUser()
+        targetAccess.value = tenantsAvailable.value.find(isCurrentAccess)?.accessId ?? null
     } catch {
         tenantsAvailable.value = []
     }
