@@ -29,8 +29,13 @@
             <!-- IZQUIERDA: catálogo o configurador -->
             <section class="box_panel panel_col ps_panel ps_panel--side">
 
+                <!-- generar la estructura de un ciclo -->
+                <formGenerateStructure v-if="cycleToGenerate" :key="cycleToGenerate.id" :cycle="cycleToGenerate"
+                    :subjects="records" :plan-scheme-name="plan?.periodSchemeName ?? null" :teachers="teachers"
+                    :saving="generating" @cancel="cycleToGenerate = null" @confirm="confirmGenerate" />
+
                 <!-- catálogo -->
-                <template v-if="!editor">
+                <template v-else-if="!editor">
                     <h3 class="section-title section-title--divided">
                         Catálogo de materias
                         <span class="hint">{{ availableSubjects.length }} disponibles</span>
@@ -130,6 +135,9 @@
                     <span class="total_chip"><strong>{{ totalCredits }}</strong> UV</span>
                 </div>
 
+                <planCycles v-if="!loadingBase" :cycles="degreeCycles" :total-subjects="degreeSubjects.length"
+                    :active-id="cycleToGenerate?.id ?? null" :failed="cyclesFailed" @generate="startGenerate" />
+
                 <p v-if="loading && !records.length" class="ps_empty">Cargando malla...</p>
                 <p v-else-if="!records.length" class="ps_empty">
                     Este grado aún no tiene materias. Elige una del catálogo para empezar.
@@ -185,6 +193,9 @@ import IconBack from '~icons/ri/arrow-left-line'
 import IconPencil from '~icons/ri/pencil-line'
 import IconDelete from '~icons/ri/delete-bin-line'
 import BaseModalComponent from '@/components/modals/BaseModalComponent.vue';
+import planCycles from './planCycles.vue';
+import formGenerateStructure from './formGenerateStructure.vue';
+import { StructureAlert } from '@/components/alerts/StructureAlert';
 import { ErrorAlert } from '@/components/alerts/ErrorAlert';
 import { ShowDeleteAlert } from '@/components/alerts/DeleteAlert';
 import type { useStudyPlan } from '@/composables/useStudyPlan';
@@ -192,9 +203,15 @@ import { useStudyPlanSubject } from '@/composables/useStudyPlanSubject';
 import { useDegree } from '@/composables/useDegree';
 import { useCourseType } from '@/composables/useCourseType';
 import { useCatalogue } from '@/composables/useCatalogue';
+import { useAcademicCycle } from '@/composables/useAcademicCycle';
+import { useCourse } from '@/composables/useCourse';
+import { useTeachers } from '@/composables/useTeachers';
 import { type StudyPlanResponse } from '@/interfaces/StudyPlan/StudyPlanInterface';
 import { type StudyPlanSubjectRequest, type StudyPlanSubjectSimpleResponse } from '@/interfaces/StudyPlan/StudyPlanSubjectInterface';
 import { type CatalogueSimpleResponse } from '@/interfaces/Catalogues/CataloguesInterface';
+import { type AcademicCycleResponse, type PlanCycle, type SubjectTeacher } from '@/interfaces/AcademicCycle/AcademicCycleInterface';
+import { type CourseSimpleResponse } from '@/interfaces/Course/CourseInterface';
+import { type TeacherSimpleResponse } from '@/interfaces/Teacher/TeacherInterface';
 import { type ApiError } from '@/interfaces/ApiError';
 
 const props = defineProps<{
@@ -224,6 +241,9 @@ const { records, loading, applyFilters, createRecord, updateRecord, deleteRecord
 const { getSelects: getDegrees } = useDegree()
 const { getSelects: getCourseTypes } = useCourseType()
 const { getSelects: getSubjects } = useCatalogue<CatalogueSimpleResponse>('subjects')
+const { getByStudyPlan, generateStructure } = useAcademicCycle()
+const { getSelects: getCourses } = useCourse()
+const { getSelects: getTeachers } = useTeachers()
 
 //DATOS BASE
 const loadingBase = ref(false)
@@ -261,6 +281,10 @@ const resetState = () => {
     search.value = ''
     editor.value = null
     lastSavedId.value = null
+    cycles.value = []
+    courses.value = []
+    cyclesFailed.value = false
+    cycleToGenerate.value = null
 }
 
 watch(() => props.modelValue, async (isOpen) => {
@@ -275,6 +299,7 @@ watch(() => props.modelValue, async (isOpen) => {
             getSubjects(),
             getCourseTypes(),
             refreshIndex(),
+            loadCycles(),
         ])
         degrees.value = degreeList
         subjects.value = subjectList
@@ -294,8 +319,10 @@ watch(() => props.modelValue, async (isOpen) => {
 
 const selectDegree = async (id: number) => {
     if (id === degreeId.value) return
+    if (generating.value) return
     degreeId.value = id
     editor.value = null
+    cycleToGenerate.value = null
     try {
         await loadDegree()
     } catch (error) {
@@ -366,6 +393,7 @@ const startEdit = async (id: number) => {
             periodSchemeId: data.periodSchemeId,
         })
         const name = records.value.find(r => r.id === id)?.subjectName ?? ''
+        cycleToGenerate.value = null
         editor.value = { id, subjectId: data.subjectId, subjectName: name }
     } catch (error) {
         ErrorAlert(error as ApiError)
@@ -439,6 +467,62 @@ const removeItem = async (id: number) => {
         await refreshIndex()
     } catch (error) {
         console.error(error)
+    }
+}
+
+//ESTRUCTURA DE LOS CICLOS (cursos y periodos)
+const cycles = ref<AcademicCycleResponse[]>([])
+const courses = ref<CourseSimpleResponse[]>([])
+const teachers = ref<TeacherSimpleResponse[]>([])
+const cyclesFailed = ref(false)
+const cycleToGenerate = ref<PlanCycle | null>(null)
+const generating = ref(false)
+
+//si falla no impide editar la malla: solo se avisa en la sección de ciclos
+const loadCycles = async () => {
+    if (!props.plan) return
+    try {
+        [cycles.value, courses.value] = await Promise.all([getByStudyPlan(props.plan), getCourses()])
+        cyclesFailed.value = false
+    } catch (error) {
+        cyclesFailed.value = true
+    }
+}
+
+const degreeSubjects = computed(() => planIndex.value.filter(ps => ps.degreeId === degreeId.value))
+
+//el backend no marca los ciclos generados: se sabe porque sus materias ya tienen curso.
+//El nombre del curso siempre es "<materia>-<código del ciclo>"
+const degreeCycles = computed<PlanCycle[]>(() => cycles.value
+    .filter(cycle => cycle.degreeName === currentDegreeName.value)
+    .map(cycle => {
+        const names = new Set(courses.value.filter(c => c.academicCycleId === cycle.id).map(c => c.name))
+        const generatedSubjects = degreeSubjects.value.filter(s => names.has(`${s.subjectName}-${cycle.code}`)).length
+        return { ...cycle, generatedSubjects }
+    }))
+
+const startGenerate = async (cycle: PlanCycle) => {
+    try {
+        if (!teachers.value.length) teachers.value = await getTeachers()
+        editor.value = null
+        cycleToGenerate.value = cycle
+    } catch (error) {
+        ErrorAlert(error as ApiError)
+    }
+}
+
+const confirmGenerate = async (subjectTeachers: SubjectTeacher[]) => {
+    if (!cycleToGenerate.value || generating.value) return
+    generating.value = true
+    try {
+        const result = await generateStructure(cycleToGenerate.value.id, { teachers: subjectTeachers })
+        cycleToGenerate.value = null
+        await loadCycles()
+        StructureAlert(result)
+    } catch (error) {
+        ErrorAlert(error as ApiError)
+    } finally {
+        generating.value = false
     }
 }
 

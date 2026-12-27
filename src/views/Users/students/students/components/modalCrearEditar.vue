@@ -191,6 +191,7 @@ import BtnCleanComponent from '@/components/buttons/BtnCleanComponent.vue';
 import type { useStudents } from '@/composables/useStudent';
 import Swal from 'sweetalert2';
 import { type StudentEditResponse, type StudentRequest } from '@/interfaces/students/studentInterface';
+import { ShowUpdateAlert } from '@/components/alerts/UpdateAlert';
 
 const {
     createRecord,
@@ -325,7 +326,10 @@ const saveData = async () => {
 }
 
 const sendData = async () => {
-    const ok = await ShowCreateAlert(saveData)
+    // const ok = await ShowCreateAlert(saveData)
+    const ok = props.studentData
+        ? await ShowUpdateAlert(props.studentData.firstName, saveData)
+        : await ShowCreateAlert(saveData)
 
     if (ok) {
         closeModal()

@@ -4,114 +4,78 @@
             <Load2Component></Load2Component>
         </div>
 
-        <HeaderDetailComponent :title="'Encargado: ' + detailManager.fullName"></HeaderDetailComponent>
+        <HeaderDetailComponent title="Encargado y estudiantes"></HeaderDetailComponent>
 
-        <div class="info_preview">
-            <div class="button_info">
-                <button @click="returnPage()">Regresar</button>
+        <div class="manager_page">
+            <button type="button" class="act-btn act-btn--ghost manager_page__back" @click="returnPage()">
+                <BackIcon aria-hidden="true" /> Regresar
+            </button>
+
+            <div class="manager_page__grid">
+                <aside class="profile" aria-label="Datos del encargado">
+                    <div class="profile__top">
+                        <img v-if="photoPreview" :src="photoPreview" alt="" class="profile__photo">
+                        <span v-else class="profile__photo" aria-hidden="true"><UserIcon /></span>
+                        <div class="profile__id">
+                            <h2 class="profile__name">{{ detailManager.fullName || '---' }}</h2>
+                            <p class="profile__since">
+                                Registrado el {{ detailManager.createdAt ? formatDate(detailManager.createdAt) : '---' }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <ul class="profile__contact">
+                        <li>
+                            <PhoneIcon role="img" aria-label="Teléfono" />
+                            <span>{{ detailManager.phoneNumber || '---' }}</span>
+                        </li>
+                        <li>
+                            <MailIcon role="img" aria-label="Email" />
+                            <span>{{ detailManager.email || '---' }}</span>
+                        </li>
+                        <li>
+                            <MapIcon role="img" aria-label="Dirección" />
+                            <span>{{ detailManager.address || '---' }}</span>
+                        </li>
+                    </ul>
+
+                    <dl class="profile__data">
+                        <div>
+                            <dt>DUI</dt>
+                            <dd>{{ detailManager.dui || '---' }}</dd>
+                        </div>
+                        <div>
+                            <dt>Género</dt>
+                            <dd>{{ genderLabel }}</dd>
+                        </div>
+                        <div>
+                            <dt>Edad</dt>
+                            <dd>{{ detailManager.age }} años</dd>
+                        </div>
+                        <div>
+                            <dt>Nacimiento</dt>
+                            <dd>{{ detailManager.birthDate ? formatDate(detailManager.birthDate) : '---' }}</dd>
+                        </div>
+                    </dl>
+                </aside>
+
+                <!-- manejo de los estudiantes asociados -->
+                <slideManagerStudents
+                    :pending-students="pendingStudents"
+                    :fetch-students="fetchStudentsForSelect"
+                    @toggle-relation="handleToggleRelation"
+                    @delete="handleDelete"
+                    @add-student="handleAddStudent"
+                    @remove-student="handleRemoveStudent"
+                    @save-student="handleSaveStudent"
+                ></slideManagerStudents>
             </div>
-
-            <section class="manager_info previsualizar_big box_panel_xl">
-                <div class="expediente-header">
-                    <h1>DATOS DEL ENCARGADO</h1>
-                </div>
-
-                <div class="section_full_info">
-                    <div class="img_preview xl_pw">
-                        <img v-if="photoPreview" :src="photoPreview" alt="foto de perfil" class="photo-preview">
-                        <div v-else class="photo-placeholder">No Photo</div>
-                    </div>
-
-                    <div class="expediente-content">
-                        <div class="field-group">
-                            <div class="field-row">
-                                <div class="field">
-                                    <label class="label_ct1">Nombre Completo</label>
-                                    <p class="complemente_lbl">{{ detailManager.fullName || '---' }}</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="divider"></div>
-
-                        <div class="field-group">
-                            <div class="field-row">
-                                <div class="field half">
-                                    <label class="label_ct1">Edad</label>
-                                    <p class="complemente_lbl">{{ detailManager.age }} años</p>
-                                </div>
-                                <div class="field half">
-                                    <label class="label_ct1">Fecha de Nacimiento</label>
-                                    <p class="complemente_lbl">{{ detailManager.birthDate ? formatDate(detailManager.birthDate) : '---' }}</p>
-                                </div>
-                            </div>
-                            <div class="field-row">
-                                <div class="field half">
-                                    <label class="label_ct1">DUI</label>
-                                    <p class="complemente_lbl">{{ detailManager.dui || '---' }}</p>
-                                </div>
-                                <div class="field half">
-                                    <label class="label_ct1">Género</label>
-                                    <p class="complemente_lbl">{{ genderLabel }}</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="divider"></div>
-
-                        <div class="field-group">
-                            <div class="field-row">
-                                <div class="field">
-                                    <label class="label_ct1">Teléfono</label>
-                                    <p class="complemente_lbl">{{ detailManager.phoneNumber || '---' }}</p>
-                                </div>
-                            </div>
-                            <div class="field-row">
-                                <div class="field">
-                                    <label class="label_ct1">Email</label>
-                                    <p class="complemente_lbl">{{ detailManager.email || '---' }}</p>
-                                </div>
-                            </div>
-                            <div class="field-row">
-                                <div class="field">
-                                    <label class="label_ct1">Dirección</label>
-                                    <p class="complemente_lbl">{{ detailManager.address || '---' }}</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="divider"></div>
-
-                        <div class="field-group">
-                            <div class="field-row">
-                                <div class="field">
-                                    <label class="label_ct1">Fecha de Registro</label>
-                                    <p class="complemente_lbl">{{ detailManager.createdAt ? formatDate(detailManager.createdAt) : '---' }}</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-
-            </section>
         </div>
-
-        <!-- manejo de los estudiantes asociados -->
-        <slideManagerStudents
-           :pending-students="pendingStudents"
-           :fetch-students="fetchStudentsForSelect"
-           @toggle-relation="handleToggleRelation"
-           @delete="handleDelete"
-           @add-student="handleAddStudent"
-           @remove-student="handleRemoveStudent"
-           @save-student="handleSaveStudent"
-        ></slideManagerStudents>
-    </div> 
+    </div>
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted, ref, provide } from 'vue';
+import { computed, onMounted, ref, provide, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useRouter } from 'vue-router';
 import HeaderDetailComponent from '@/components/templates/HeaderDetailComponent.vue';
@@ -133,6 +97,12 @@ import { formatDate } from '@/utils/FormatDates';
 import { ParentType } from '@/enum/ParentType';
 import { type PendingManagerStudentRow } from '@/interfaces/ManagerStudents/ManagerStudentsInterface';
 import { type StudentSimpleResponse } from '@/interfaces/students/studentInterface';
+import BackIcon from '~icons/ri/arrow-left-line';
+import UserIcon from '~icons/ri/user-3-line';
+import PhoneIcon from '~icons/ri/phone-line';
+import MailIcon from '~icons/ri/mail-line';
+import MapIcon from '~icons/ri/map-pin-line';
+import { InfoMessageAlert } from '@/components/alerts/InfoAlert.ts';
 
 const router = useRouter();
 const route = useRoute();
@@ -141,6 +111,7 @@ const idFormUrl = route.query.managerId;
 
 const getFullManagerData = (): ManagerFullResponse => ({
     id: null as unknown as number,
+    personId: null as unknown as number,
     fullName: '',
     address: '',
     email: '',
@@ -225,7 +196,13 @@ const handleRemoveStudent = (studentId: number) => {
 const handleSaveStudent = async (row: PendingManagerStudentRow) => {
     try {
         if (!row.relationType || !currentManagerId.value) return;
-
+        console.log(row);
+        
+        if (row.personId === detailManager.value.personId) {
+            InfoMessageAlert('No se puede guardar', 'El estudiante no puede ser el mismo que el encargado.');
+            return
+        }
+        
         await createRecord({
             studentId: row.id,
             managerId: currentManagerId.value,
@@ -272,6 +249,11 @@ function returnPage() {
     });
 }
 
+// al cambiar de página se piden los estudiantes de esa página
+watch(managerStudentState.paginationPreAsociated.page, () => {
+    if (currentManagerId.value) getByManagerId(currentManagerId.value);
+});
+
 onMounted(async () => {
     try {
         loadDetail();
@@ -296,6 +278,12 @@ const loadDetail = async () => {
 const getByManagerId = async (managerId: number) => {
     try {
         await managerStudentState.fetchByManagerId(managerId);
+
+        // si se eliminó el último estudiante de la página, se vuelve a la última que sí tiene datos
+        const { page, totalPages, changePage } = managerStudentState.paginationPreAsociated;
+        if (page.value > 0 && page.value >= totalPages.value) {
+            changePage(Math.max(0, totalPages.value - 1));
+        }
     } catch (error) {
         console.error("Error al obtener los estudiantes asociados al encargado:", error);
     }
@@ -303,66 +291,142 @@ const getByManagerId = async (managerId: number) => {
 </script>
 
 <style scoped>
-.table__container {
-    background: var(--color-third);
-    display: flex;
-    border-radius: 25px 5px 25px 5px;
-}
-
-.img_file {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    cursor: pointer;
-}
-
-.info_preview {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    width: 90%;
+/* las columnas dependen del ancho real de la vista (el menú lateral le quita espacio), no de la ventana */
+.manager_page {
+    container-type: inline-size;
+    width: 94%;
+    max-width: 1500px;
     margin: 0 auto;
-    padding: 10px;
+    padding: 16px 0 40px;
     font-family: var(--font-v2);
 }
 
-.button_info {
-    width: 10%;
+.manager_page__back {
+    margin-bottom: 12px;
+    padding: 0 12px;
 }
 
-.manager_info {
-    width: 90%;
+.manager_page__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+}
+
+.profile {
     display: flex;
     flex-direction: column;
-    flex-wrap: wrap;
-    align-content: center;
-    justify-content: flex-start;
-}
-.section_full_info{
-    display: flex;
-    flex-direction: row-reverse;
-    gap: 44px;
-    /* background: gray; */
-    padding: 10px;
-}
-
-.sct_detail {
-    display: flex;
-    flex-direction: row;
     gap: 20px;
-    justify-content: center;
-    align-items: center;
-}
-.xl_pw{
-        width: 500px;
-    height: 400px;
-}
-.label_ct1{
-    font-size: 17px;
-}
-.complemente_lbl{
-    font-size: 16px;
-    font-weight: 500;
+    padding: 24px;
+    background: var(--color-third);
+    border: 1px solid var(--color-lines);
+    border-radius: 16px;
 }
 
+.profile__top {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.profile__id {
+    min-width: 0;
+}
+
+.profile__photo {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 96px;
+    height: 96px;
+    border-radius: 24px;
+    object-fit: cover;
+    font-size: 38px;
+    color: var(--color-text1);
+    background: var(--color-sixth);
+}
+
+.profile__name {
+    margin: 0;
+    font-family: var(--font-decoration1);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -.01em;
+    overflow-wrap: anywhere;
+    color: var(--color-text-content);
+}
+
+.profile__since {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--color-text1);
+}
+
+.profile__contact {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.profile__contact li {
+    display: flex;
+    gap: 10px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--color-text-content);
+}
+
+.profile__contact span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.profile__contact svg {
+    flex-shrink: 0;
+    margin-top: 1px;
+    font-size: 18px;
+    color: var(--color-eight);
+}
+
+.profile__data {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-lines);
+}
+
+.profile__data dt {
+    font-size: 12px;
+    color: var(--color-text1);
+}
+
+.profile__data dd {
+    margin: 2px 0 0;
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-content);
+}
+
+@container (min-width: 860px) {
+    .manager_page__grid {
+        grid-template-columns: 300px minmax(0, 1fr);
+        align-items: start;
+    }
+
+    .profile {
+        position: sticky;
+        top: 16px;
+    }
+
+    .profile__top {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
 </style>

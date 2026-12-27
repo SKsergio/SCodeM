@@ -1,95 +1,75 @@
 <template>
-    <div class="slide__container">
-        <div class="conatiner_crud">
+    <div class="students">
+        <section class="students__panel">
+            <header class="students__head">
+                <h2 class="students__title">Agregar estudiantes</h2>
+                <p class="students__desc">Busca al estudiante, indica el parentesco y guárdalo.</p>
+            </header>
 
-            <div class="add_section">
-                <section class="result__search">
-                    <h1>Estudiantes</h1>
-                </section>
+            <Multiselect class="custom-select-modal students__search" v-model="alumnoSeleccionadoId"
+                placeholder="Buscar por nombre..." :options="fetchStudents" :searchable="true" :filter-results="false"
+                :resolve-on-load="false" :min-chars="2" :delay="300" :append-to-body="true"
+                :aria="{ 'aria-label': 'Buscar estudiantes' }" @select="onStudentSelect">
+                <template v-slot:nooptions>
+                    <span class="students__select_msg">Escribe al menos 2 letras.</span>
+                </template>
+                <template v-slot:noresults>
+                    <span class="students__select_msg">No se encontraron estudiantes.</span>
+                </template>
+            </Multiselect>
 
-                <section class="btn_search_section">
-                    <label for="">Search Students</label>
-                    <Multiselect class="custom-select-modal" v-model="alumnoSeleccionadoId" placeholder="Buscar alumnos..."
-                        :options="fetchStudents" :searchable="true" :filter-results="false" :resolve-on-load="false"
-                        :min-chars="2" :delay="300" :append-to-body="true" @select="onStudentSelect">
-                        <template v-slot:noresults>
-                            <span>No students found.</span>
+            <template v-if="pendingStudents.length">
+                <h3 class="students__subtitle">
+                    Por guardar <span class="badge badge--warning">{{ pendingStudents.length }}</span>
+                </h3>
+                <div class="students__grid">
+                    <StudentRelationCard v-for="row in pendingStudents" :key="row.id" :student="row" pending
+                        v-model:relation-type="row.relationType" v-model:emergency-contact="row.emergencyContact">
+                        <template #actions>
+                            <button type="button" class="act-btn act-btn--main students__main_action"
+                                :disabled="!row.relationType" @click="saveNewStudent(row)">
+                                <SaveIcon aria-hidden="true" /> Guardar
+                            </button>
+                            <button type="button" class="act-btn act-btn--ghost" @click="$emit('remove-student', row.id)">
+                                <CloseIcon aria-hidden="true" /> Quitar
+                            </button>
                         </template>
-                    </Multiselect>
-                </section>
+                    </StudentRelationCard>
+                </div>
+            </template>
+        </section>
 
-                <section class="generate_inscription_section">
-                    <h1>Estudiantes por agregar</h1>
-                    <TableGridComponent :rows="pendingStudents" :columns="columnsPending" :length="pendingStudents.length">
+        <section>
+            <header class="students__head">
+                <h2 class="students__title">
+                    Estudiantes a cargo <span class="badge badge--no">{{ totalElements }}</span>
+                </h2>
+            </header>
 
-                        <template #cell-routePhoto="{ row }">
-                            <img v-if="row.routePhoto" :src="prefijo + row.routePhoto" class="img_file" />
-                            <span v-else>Sin foto</span>
-                        </template>
-
-                        <template #cell-relationType="{ row }">
-                            <Multiselect class="custom-select-modal" v-model="row.relationType"
-                                placeholder="parentezco..." :options="parentTypeOptions"
-                                :append-to-body="true">
-                            </Multiselect>
-                        </template>
-
-                        <template #cell-emergencyContact="{ row }">
-                            <div class="checkbox_cell">
-                                <input type="checkbox" v-model="row.emergencyContact" />
-                            </div>
-                        </template>
-
-                        <template #cell-actions="{ row }">
-                            <div class="actions">
-                                <button :disabled="!row.relationType" @click="saveNewStudent(row)">Guardar</button>
-                                <button @click="$emit('remove-student', row.id)">Quitar</button>
-                            </div>
-                        </template>
-
-                    </TableGridComponent>
-                </section>
+            <div v-if="studentsByManager.length" class="students__grid">
+                <StudentRelationCard v-for="row in studentsByManager" :key="row.id" :student="row"
+                    v-model:relation-type="row.relationType" v-model:emergency-contact="row.emergencyContact">
+                    <template #actions>
+                        <button type="button" class="act-btn act-btn--outline students__main_action"
+                            @click="toggleRelation(row)">
+                            <SaveIcon aria-hidden="true" /> Guardar cambios
+                        </button>
+                        <button type="button" class="act-btn act-btn--danger students__icon_btn"
+                            :aria-label="`Eliminar a ${row.fullName}`" v-tooltip="'Eliminar'" @click="deleteRow(row)">
+                            <DeleteIcon aria-hidden="true" />
+                        </button>
+                    </template>
+                </StudentRelationCard>
             </div>
 
-            <section class="table__container">
-                <PaginacionComponent :page="page" :total-items="totalElements" :items-per-page="size"
-                    :max-pages-shown="5" @change="changePage">
-                </PaginacionComponent>
-                <h1>Estudiantes asignados</h1>
-                <TableGridComponent :rows="studentsByManager" :columns="columns" :length="totalElements">
+            <div v-else class="students__empty">
+                <StudentsIcon class="students__empty_icon" aria-hidden="true" />
+                <p>Este encargado aún no tiene estudiantes. Usa el buscador para agregar el primero.</p>
+            </div>
 
-                    <template #cell-routePhoto="{ row }">
-                        <img v-if="row.routePhoto" :src="prefijo + row.routePhoto" class="img_file" />
-                        <span v-else>Sin foto</span>
-                    </template>
-
-                    <template #cell-relationType="{ row }">
-                        <Multiselect class="custom-select-modal" v-model="row.relationType"
-                            placeholder="parentezco..." :options="parentTypeOptions"
-                            :filter-results="false" :resolve-on-load="false"
-                            :append-to-body="true">
-                            <template v-slot:noresults>
-                                <span>No students found.</span>
-                            </template>
-                        </Multiselect>
-                    </template>
-
-                    <template #cell-emergencyContact="{ row }">
-                        <div class="checkbox_cell">
-                            <input type="checkbox" v-model="row.emergencyContact" />
-                        </div>
-                    </template>
-
-                    <template #cell-actions="{ row }">
-                        <div class="actions">
-                            <button @click="deleteRow(row)">Delete</button>
-                            <button @click="toggleRelation(row)">Editar</button>
-                        </div>
-                    </template>
-
-                </TableGridComponent>
-            </section>
-        </div>
+            <PaginacionComponent v-if="totalElements > size" :page="page" :total-items="totalElements"
+                :items-per-page="size" :max-pages-shown="5" @change="changePage" />
+        </section>
     </div>
 </template>
 
@@ -98,16 +78,17 @@
     import Multiselect from '@vueform/multiselect';
     import '@vueform/multiselect/themes/default.css';
     import type { useManagerStudents } from '@/composables/useManagerStudents';
-    import { type ColumnDefinition } from '@/interfaces/templates/TableInterface';
-    import TableGridComponent from '@/components/templates/TableGridComponent.vue';
+    import SaveIcon from '~icons/ri/save-line';
+    import DeleteIcon from '~icons/ri/delete-bin-line';
+    import CloseIcon from '~icons/ri/close-line';
+    import StudentsIcon from '~icons/ri/group-line';
+    import StudentRelationCard from './StudentRelationCard.vue';
     import PaginacionComponent from '@/components/generics/PaginacionComponent.vue';
     import { type StudentSimpleResponse } from '@/interfaces/students/studentInterface';
     import { type AssignedStudentsTableRow, type PendingManagerStudentRow } from '@/interfaces/ManagerStudents/ManagerStudentsInterface';
     import { ParentType } from '@/enum/ParentType';
 
-    const prefijo = import.meta.env.VITE_BASE_URL;
-
-    const props = defineProps<{
+    defineProps<{
         pendingStudents: PendingManagerStudentRow[],
         fetchStudents: (query: string) => Promise<any[]>
     }>();
@@ -133,16 +114,6 @@
         }
     };
 
-    //parent type options
-    const parentTypeOptions = [
-        { value: ParentType.PADRE, label: 'Padre' },
-        { value: ParentType.MADRE, label: 'Madre' },
-        { value: ParentType.ABUELO, label: 'Abuelo' },
-        { value: ParentType.ABUELA, label: 'Abuela' },
-        { value: ParentType.TIO, label: 'Tío' },
-        { value: ParentType.HERMANO, label: 'Hermano' }
-    ];
-
     onMounted(() => {
         document.body.classList.add('manager-students-ms-theme');
     });
@@ -156,31 +127,6 @@
     const size = paginationPreAsociated.size;
     const totalElements = paginationPreAsociated.totalElements;
     const changePage = paginationPreAsociated.changePage;
-
-
-    const columns: ColumnDefinition<AssignedStudentsTableRow>[] = [
-        { key: 'studentId', label: 'ID' },
-        { key: 'fullName', label: 'Student Name', width: '200px' },
-        { key: 'carnet', label: 'Carnet', width: '90px' },
-        { key: 'relationType', label: 'Kinship', width: '250px' },
-        { key: 'emergencyContact', label: 'Emergency Contact', width: '190px' },
-        { key: 'routePhoto', label: 'Photo', width: '100px' },
-        { key: 'age', label: 'Age' },
-        { key: 'actions', label: 'Actions' }
-    ];
-
-
-    const columnsPending: ColumnDefinition<PendingManagerStudentRow>[] = [
-        { key: 'id', label: 'ID' },
-        { key: 'fullName', label: 'Student Name', width: '200px' },
-        { key: 'carnet', label: 'Carnet', width: '90px' },
-        { key: 'email', label: 'Email' },
-        { key: 'relationType', label: 'Kinship', width: '250px' },
-        { key: 'emergencyContact', label: 'Emergency Contact', width: '190px' },
-        { key: 'routePhoto', label: 'Photo', width: '100px' },
-        { key: 'age', label: 'Age' },
-        { key: 'actions', label: 'Actions' }
-    ];
 
     function toggleRelation(record: AssignedStudentsTableRow) {
         emit('toggle-relation', record.id, record.relationType, record.emergencyContact)
@@ -199,75 +145,102 @@
 <!-- Los colores de body.manager-students-ms-theme están en css/globalClases.css junto a .custom-select-modal -->
 
 <style scoped>
-.slide__container {
+.students {
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    gap: 32px;
+    min-width: 0;
+}
+
+.students__panel {
+    padding: 22px;
+    background: var(--color-sixth);
+    border-radius: 16px;
+}
+
+.students__head {
+    margin-bottom: 16px;
+}
+
+.students__title,
+.students__subtitle {
+    display: flex;
     align-items: center;
-    gap: 20px;
-    margin-bottom: 30px;
-}
-
-.conatiner_crud,
-.add_section {
-    width: 94%;
-    margin: 0 auto;
-    font-family: var(--font-v2);
-}
-
-.add_section {
-    display: flex;
-    gap: 30px;
-    flex-wrap: wrap;
-    flex-direction: column;
-}
-
-.btn_search_section {
-    display: flex;
-    flex-direction: column;
-    flex-wrap: wrap;
-    align-content: flex-start;
-    justify-content: start;
     gap: 10px;
+    margin: 0;
+    font-family: var(--font-decoration1);
+    font-weight: 600;
+    color: var(--color-text-content);
 }
 
-.generate_inscription_section {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 10px;
+.students__title {
+    font-size: 20px;
+    letter-spacing: -.01em;
 }
 
-.conatiner__data_load {
-    display: flex;
-    flex-direction: column;
-    position: relative;
+.students__subtitle {
+    margin: 24px 0 12px;
+    font-size: 15px;
 }
 
-.table__container {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    display: flex;
-    padding: 10px;
+.students__desc {
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: var(--color-text1);
 }
 
-.img_file {
+.students__search {
+    max-width: 520px;
+    margin: 0;
+}
+
+.students__select_msg {
+    display: block;
+    padding: 10px 14px;
+    font-size: 14px;
+    color: var(--color-text1);
+}
+
+/* tantas columnas como quepan, sin media queries */
+.students__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr));
+    gap: 16px;
+}
+
+.students__main_action {
+    flex: 1;
+}
+
+.students__main_action:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.students__icon_btn {
     width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    cursor: pointer;
+    padding: 0;
 }
 
-.checkbox_cell {
+.students__empty {
     display: flex;
-    justify-content: center;
+    flex-direction: column;
     align-items: center;
+    gap: 10px;
+    padding: 44px 20px;
+    border: 1px dashed var(--color-seccundary);
+    border-radius: 16px;
+    font-size: 14px;
+    text-align: center;
+    color: var(--color-text1);
 }
 
-.checkbox_cell input[type="checkbox"] {
-    width: 18px;
-    height: 18px;
-    cursor: pointer;
+.students__empty p {
+    max-width: 36ch;
+    margin: 0;
+}
+
+.students__empty_icon {
+    font-size: 32px;
 }
 </style>

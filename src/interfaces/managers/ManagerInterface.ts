@@ -1,7 +1,7 @@
 import { type InstitutionarPersonInterface, type PersonProfileRequest } from "../InstitutionalPerson";
 
 //interfaz para request
-export interface ManagerRequest extends Omit<InstitutionarPersonInterface, 'id'>, PersonProfileRequest{
+export interface ManagerRequest extends Omit<InstitutionarPersonInterface, 'id' | 'personId'>, PersonProfileRequest{
     firstName: string,
     secondName: string,
     firstLastName: string,
@@ -27,6 +27,7 @@ export interface ManagerResponse extends InstitutionarPersonInterface{
 //interfaz para simpleResponse
 export interface ManagerSimpleResponse{
     readonly id: number
+    personId: number
     fullName: string,
     routePhoto: string,
     email: string,

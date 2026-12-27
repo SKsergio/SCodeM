@@ -52,8 +52,6 @@ export function useManagerStudents() {
                 page: paginationPreAsociated.page.value,
                 size: paginationPreAsociated.size.value
             });
-            console.log("llego hasta aca");
-            
 
             studentsByManager.value = response.content;
             paginationPreAsociated.setPaginationData(response.totalElements, response.totalPages);

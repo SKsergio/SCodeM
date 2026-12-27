@@ -61,3 +61,33 @@ export interface AcademicCycleEditResponse extends AcademicCycleRequest{
 export interface AcademicCycleTableRow extends Omit<AcademicCycleResponse, "sectionName, degreeName">{
     actions?: string; 
 }
+
+//docente de una materia del plan al generar la estructura del ciclo
+export interface SubjectTeacher {
+    studyPlanSubjectId: number,
+    teacherId: number
+}
+
+//POST /:id/generate-structure: las materias que no vengan en la lista quedan a cargo del tutor
+export interface GenerateStructureRequest {
+    teachers: SubjectTeacher[]
+}
+
+export interface GeneratedSubjectResult {
+    studyPlanSubjectId: number,
+    subjectName: string,
+    courseId: number | null,        // null en las materias omitidas
+    detail: string
+}
+
+export interface GenerateStructureResponse {
+    coursesCreated: number,
+    periodsCreated: number,
+    createdCourses: GeneratedSubjectResult[],
+    skippedSubjects: GeneratedSubjectResult[]
+}
+
+//ciclo que usa un plan, con lo que ya se generó en él
+export interface PlanCycle extends AcademicCycleResponse {
+    generatedSubjects: number       // materias de la malla que ya tienen curso
+}

@@ -69,6 +69,7 @@ const closeModal = () => {
 
 const getInitialFullEvaluation = (): StudentFullResponse => ({
     id: 0,
+    personId: 0,
     fullName: '',
     address: '',
     phoneNumber: '',

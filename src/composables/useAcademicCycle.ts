@@ -7,9 +7,10 @@ import {//importamos las funciones del crud
     GetOneRecord,
     GetAllRecords
 } from '@/services/Catalogues/GenericServices';
+import { httPost } from '@/services/api';
 import { usePagination } from "./usePagination";
 //interfaces de maestros
-import { type AcademicCycleRequest, type AcademicCycleResponse, type AcademicCycleSimpleResponse, type AcademicCycleFullResponse, type AcademicCycleEditResponse, type AcademicCycleDateRangeResponse } from "@/interfaces/AcademicCycle/AcademicCycleInterface";
+import { type AcademicCycleRequest, type AcademicCycleResponse, type AcademicCycleSimpleResponse, type AcademicCycleFullResponse, type AcademicCycleEditResponse, type AcademicCycleDateRangeResponse, type GenerateStructureRequest, type GenerateStructureResponse } from "@/interfaces/AcademicCycle/AcademicCycleInterface";
 import { type statusRequest } from "@/interfaces/StatusRequest";
 
 export function useAcademicCycle() {
@@ -121,6 +122,36 @@ export function useAcademicCycle() {
         }
     }
 
+    //ciclos que usan un plan de estudios. El backend no filtra por plan, pero nombre + versión son únicos
+    //y el listado los trae juntos en studyPlanName: "Básica (2027)"
+    const getByStudyPlan = async (plan: { name: string, version: string }): Promise<AcademicCycleResponse[]> => {
+        try {
+            const cycles: AcademicCycleResponse[] = [];
+            let page = 0;
+            let totalPages = 1;
+            while (page < totalPages) {
+                const response = await GetRecords<AcademicCycleResponse>(endpoint, { page, size: 200 });
+                cycles.push(...response.content);
+                totalPages = response.totalPages;
+                page++;
+            }
+            return cycles.filter(c => c.studyPlanName === `${plan.name} (${plan.version})`);
+        } catch (e) {
+            console.error('Error al obtener:', e);
+            throw e;
+        }
+    }
+
+    //crea los cursos del ciclo y sus periodos a partir de su plan de estudios
+    const generateStructure = async (idCycle: number, data: GenerateStructureRequest): Promise<GenerateStructureResponse> => {
+        try {
+            return await httPost<GenerateStructureRequest, GenerateStructureResponse>(`${endpoint}/${idCycle}/generate-structure`, data);
+        } catch (e) {
+            console.error('Error al generar la estructura:', e);
+            throw e;
+        }
+    }
+
     //cambiar estados
     const changeStatus = async (idRecord: number, status: statusRequest): Promise<AcademicCycleEditResponse> => {
         try {
@@ -164,6 +195,8 @@ export function useAcademicCycle() {
         changeStatus,
         getSelects,
         getRangeDates,
+        getByStudyPlan,
+        generateStructure,
         dateAvailable
     };
 }
