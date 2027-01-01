@@ -10,8 +10,27 @@
                 <section class="box_panel panel_col">
                     <h3 class="section-title section-title--divided">Assignment</h3>
 
+                    <div class="row_2">
+                        <div class="form-group">
+                            <label>Course Type</label>
+                            <Multiselect v-model="newCourse.courseTypeId" class="custom-select-modal"
+                                :options="props.courseTypes" valueProp="id" label="name" :searchable="true"
+                                placeholder="Select a course type..." noOptionsText="The list is empty"
+                                noResultsText="No results found" @change="onTypeChange" />
+                        </div>
+
+                        <div class="input__ct">
+                            <label for="course-label">Label <span class="hint">(optional, max. 100)</span></label>
+                            <input class="input_st" type="text" id="course-label" maxlength="100"
+                                placeholder="E.g. Reposición 1" v-model.trim="newCourse.label">
+                        </div>
+                    </div>
+
                     <div class="form-group">
-                        <label>Degree Detail <span v-if="isEdit" class="hint">(cannot be changed)</span></label>
+                        <label>Degree Detail
+                            <span v-if="isEdit" class="hint">(cannot be changed)</span>
+                            <span v-else-if="cycleOptional" class="hint">(optional for this course type)</span>
+                        </label>
                         <Multiselect v-model="newCourse.academicCycleId" :options="props.academicCycle" valueProp="id"
                             label="fullName" class="custom-select-modal" :searchable="true" :disabled="isEdit"
                             placeholder="Select a specific degree..." noOptionsText="The list is empty"
@@ -28,13 +47,36 @@
                         </div>
 
                         <div class="form-group">
-                            <label>Subject <span v-if="hasPeriods" class="hint">(the course has periods)</span></label>
+                            <label>Subject
+                                <span v-if="isReinforcement" class="hint">(taken from the original course)</span>
+                                <span v-else-if="hasPeriods" class="hint">(the course has periods)</span>
+                            </label>
                             <Multiselect v-model="newCourse.subjectId" class="custom-select-modal"
                                 :options="props.subjects" valueProp="id" label="name" :searchable="true"
-                                :disabled="hasPeriods"
+                                :disabled="hasPeriods || isReinforcement" @change="onSubjectChange"
                                 placeholder="Select a subject..." noOptionsText="The list is empty"
                                 noResultsText="No results found" />
                         </div>
+                    </div>
+                </section>
+
+                <!-- Reposicion -->
+                <section v-if="isReinforcement" class="box_panel panel_col">
+                    <h3 class="section-title section-title--divided">Recovery</h3>
+
+                    <div class="form-group">
+                        <label>Original Course</label>
+                        <Multiselect v-model="newCourse.parentId" class="custom-select-modal"
+                            :options="parentOptions" valueProp="id" label="name" :searchable="true"
+                            placeholder="Select the original course..." noOptionsText="The list is empty"
+                            noResultsText="No results found" @change="onParentChange" />
+                    </div>
+
+                    <div class="input__ct">
+                        <label for="recovery-percentage">Recovery Percentage <span class="hint">(greater than 0, up to 100)</span></label>
+                        <input class="input_st" type="number" min="0" max="100" step="any" id="recovery-percentage"
+                            v-model.number="newCourse.recoveryPercentage">
+                        <span class="hint">Share of this course's grade that is added to the original course's grade.</span>
                     </div>
                 </section>
 
@@ -43,8 +85,10 @@
                     <h3 class="section-title section-title--divided">Course Period</h3>
 
                     <DateRangeField v-model:start-date="newCourse.startDate" v-model:end-date="newCourse.endDate"
-                        :range="dateAvailable" :loading="loadingRange"
-                        empty-text="Select a degree detail to see the available date range." />
+                        :range="dateAvailable" :loading="loadingRange" :free="withoutCycle"
+                        :empty-text="withoutCycle
+                            ? 'Without a degree detail, the course needs its own start and end dates.'
+                            : 'Select a degree detail to see the available date range.'" />
                 </section>
 
                 <!-- Evaluacion -->
@@ -55,6 +99,20 @@
                         <label for="valority-unity">Valority Unity <span class="hint">(0 - 50)</span></label>
                         <input class="input_st" type="number" max="50" min="0" id="valority-unity"
                             v-model.number="newCourse.valorityUnity">
+                    </div>
+
+                    <div class="row_2">
+                        <div class="input__ct">
+                            <label for="evaluation-mode">Evaluation Mode <span class="hint">(max. 150)</span></label>
+                            <input class="input_st" type="text" id="evaluation-mode" maxlength="150"
+                                v-model.trim="newCourse.evaluationMode">
+                        </div>
+
+                        <div class="input__ct">
+                            <label for="course-ability">Capacity <span class="hint">(students)</span></label>
+                            <input class="input_st" type="number" min="1" step="1" id="course-ability"
+                                v-model.number="newCourse.ability">
+                        </div>
                     </div>
                 </section>
             </div>
@@ -67,6 +125,24 @@
 
                 <div class="expediente-content">
                     <div class="field-group">
+                        <div class="field">
+                            <label>Course Type</label>
+                            <p>{{ selectedType?.name ?? EMPTY }}</p>
+                        </div>
+                        <div v-if="newCourse.label" class="field">
+                            <label>Label</label>
+                            <p>{{ newCourse.label }}</p>
+                        </div>
+                        <template v-if="isReinforcement">
+                            <div class="field">
+                                <label>Original Course</label>
+                                <p>{{ getParentName(newCourse.parentId) }}</p>
+                            </div>
+                            <div class="field">
+                                <label>Recovery Percentage</label>
+                                <p>{{ isNumber(newCourse.recoveryPercentage) ? `${newCourse.recoveryPercentage}%` : EMPTY }}</p>
+                            </div>
+                        </template>
                         <div class="field">
                             <label>Degree Detail</label>
                             <p>{{ getAcademicCycleName(newCourse.academicCycleId) }}</p>
@@ -127,7 +203,8 @@ import BtnCleanComponent from '@/components/buttons/BtnCleanComponent.vue';
 import { ShowCreateAlert } from '@/components/alerts/createAlert';
 import { ErrorAlert } from '@/components/alerts/ErrorAlert';
 import { type ApiError } from '@/interfaces/ApiError';
-import { type CourseEditResponse, type CourseRequest } from '@/interfaces/Course/CourseInterface';
+import { type CourseEditResponse, type CourseRequest, type CourseSimpleResponse } from '@/interfaces/Course/CourseInterface';
+import { type CourseTypeResponse } from '@/interfaces/Course/CourseTypeInterface';
 import { useCourse } from '@/composables/useCourse';
 import { useAcademicCycle } from '@/composables/useAcademicCycle';
 import { usePeriod } from '@/composables/usePeriod';
@@ -143,12 +220,15 @@ const {
 //instancia propia del modal, solo se usa para consultar el rango de fechas
 const { getRangeDates, dateAvailable } = useAcademicCycle()
 const { getSelects: getPeriodsOfCourse } = usePeriod()
+//instancia propia para no activar el loading de la tabla
+const { getSelects: getCourses, getDetail: getCourseDetail } = useCourse()
 
 //PROPS Y EMITS
 const props = defineProps<{
     modelValue: boolean
     course?: CourseEditResponse
     academicCycle?: AcademicCycleSimpleResponse[]
+    courseTypes?: CourseTypeResponse[]
     teachers?: TeacherSimpleResponse[]
     subjects?: CatalogueSimpleResponse[]
 }>();
@@ -169,6 +249,13 @@ const isEdit = computed(() => !!props.course?.id)
 //INICIALIZACIONES
 const getInitialCourse = (): CourseRequest => ({
     valorityUnity: null as unknown as number,
+    evaluationMode: "",
+    label: null,
+    recoveryPercentage: null,
+    ability: null,
+    courseTypeId: null,
+    parentId: null,
+    studyPlanSubjectId: null,
     academicCycleId: null,
     teacherId: null,
     subjectId: null,
@@ -178,21 +265,86 @@ const getInitialCourse = (): CourseRequest => ({
 const newCourse = ref<CourseRequest>(getInitialCourse());
 
 const clean_form = () => {
-    const initial = getInitialCourse()
+    if (!props.course) {
+        newCourse.value = getInitialCourse()
+        return
+    }
+    const { id, ...courseData } = props.course;
     newCourse.value = {
-        ...initial,
-        academicCycleId: isEdit.value ? newCourse.value.academicCycleId : initial.academicCycleId,
-        subjectId: hasPeriods.value ? newCourse.value.subjectId : initial.subjectId,
+        ...courseData,
+        evaluationMode: courseData.evaluationMode ?? "",
+        startDate: courseData.startDate ?? "",
+        endDate: courseData.endDate ?? "",
+    }
+}
+
+//REGLAS SEGUN EL TIPO DE CURSO
+const selectedType = computed(() => props.courseTypes?.find(t => t.id === newCourse.value.courseTypeId))
+const isReinforcement = computed(() => !!selectedType.value?.isReinforcement)
+const cycleOptional = computed(() => selectedType.value?.requireCycle === false)
+const withoutCycle = computed(() => cycleOptional.value && !newCourse.value.academicCycleId)
+
+//solo cuando el usuario cambia el tipo, no al cargar el curso a editar
+const onTypeChange = (typeId: number | null) => {
+    const type = props.courseTypes?.find(t => t.id === typeId)
+    if (type) newCourse.value.evaluationMode = type.defaultEvaluationMode
+    if (!type?.isReinforcement) {
+        newCourse.value.parentId = null
+        newCourse.value.recoveryPercentage = null
+    }
+}
+
+const onSubjectChange = () => {
+    newCourse.value.studyPlanSubjectId = null
+}
+
+//CURSO ORIGINAL DE LA REPOSICION
+const courses = ref<CourseSimpleResponse[]>([])
+const parentOptions = computed(() => courses.value.filter(c => c.id !== props.course?.id))
+
+const loadCourses = async () => {
+    try {
+        courses.value = await getCourses()
+    } catch (error) {
+        ErrorAlert(error as ApiError)
+    }
+}
+
+//la reposición siempre es de la misma materia que el curso original
+const loadingParent = ref(false)
+const onParentChange = async (parentId: number | null) => {
+    if (!parentId) return
+
+    loadingParent.value = true
+    try {
+        const parent = await getCourseDetail(parentId)
+        if (newCourse.value.parentId !== parentId) return
+
+        if (props.courseTypes?.find(t => t.id === parent.courseType.id)?.isReinforcement) {
+            newCourse.value.parentId = null
+            ErrorAlert({ status: 400, message: 'The original course cannot be another recovery course' } as ApiError)
+            return
+        }
+        if (newCourse.value.subjectId !== parent.subject.id) {
+            newCourse.value.subjectId = parent.subject.id
+            onSubjectChange()
+        }
+    } catch (error) {
+        if (newCourse.value.parentId === parentId) newCourse.value.parentId = null
+        ErrorAlert(error as ApiError)
+    } finally {
+        loadingParent.value = false
     }
 }
 
 watch(
     () => props.modelValue,
     (isOpen) => {
+        if (isOpen) loadCourses()
+
         if (isOpen && props.course) {
-            const { id, ...courseData } = props.course;
-            newCourse.value = { ...courseData };
-            checkPeriods(id);
+            clean_form()
+            checkPeriods(props.course.id);
         } else {
             newCourse.value = getInitialCourse()
             hasPeriods.value = false
@@ -241,9 +393,26 @@ const closeModal = () => {
     show.value = false
 }
 
+const isNumber = (value: unknown): value is number => typeof value === 'number' && !Number.isNaN(value)
+
 const validateForm = (): string | null => {
-    if (!newCourse.value.academicCycleId) {
+    if (!selectedType.value) {
+        return 'Select a course type'
+    }
+    if (!newCourse.value.academicCycleId && !cycleOptional.value) {
         return 'Select a degree detail'
+    }
+    if (isReinforcement.value) {
+        if (loadingParent.value) {
+            return 'The original course is still loading'
+        }
+        if (!newCourse.value.parentId) {
+            return 'Select the original course'
+        }
+        const recovery = newCourse.value.recoveryPercentage
+        if (!isNumber(recovery) || recovery <= 0 || recovery > 100) {
+            return 'Recovery Percentage must be greater than 0 and up to 100'
+        }
     }
     if (!newCourse.value.teacherId) {
         return 'Select a teacher'
@@ -254,7 +423,7 @@ const validateForm = (): string | null => {
     if (!newCourse.value.startDate || !newCourse.value.endDate) {
         return 'Start date and end date are required'
     }
-    if (!dateAvailable.value) {
+    if (!withoutCycle.value && !dateAvailable.value) {
         return 'The available date range for this degree could not be loaded'
     }
     const dateError = getDateRangeError(newCourse.value.startDate, newCourse.value.endDate, dateAvailable.value)
@@ -268,15 +437,23 @@ const validateForm = (): string | null => {
     if (unity < 0 || unity > 50) {
         return 'Valority Unity must be between 0 and 50'
     }
+    if (!newCourse.value.evaluationMode) {
+        return 'Evaluation Mode is required'
+    }
+    const ability = newCourse.value.ability
+    if (!isNumber(ability) || !Number.isInteger(ability) || ability < 1) {
+        return 'Capacity must be a whole number of at least 1'
+    }
     return null
 }
 
 const saveData = async () => {
+    const payload: CourseRequest = { ...newCourse.value, label: newCourse.value.label || null }
     try {
         if (props.course?.id) {
-            await updateRecord(props.course.id, newCourse.value)
+            await updateRecord(props.course.id, payload)
         } else {
-            await createRecord(newCourse.value)
+            await createRecord(payload)
         }
     } catch (error) {
         console.log("ocurrio un error: " + error);
@@ -304,10 +481,14 @@ const sendData = async () => {
     }
 }
 
-//obtener los nombres por id
 const getAcademicCycleName = (id: number | null) => {
     if (!id) return EMPTY
     return props.academicCycle?.find(dg => dg.id === id)?.fullName ?? "sin nombre"
+}
+
+const getParentName = (id: number | null) => {
+    if (!id) return EMPTY
+    return courses.value.find(c => c.id === id)?.name ?? "sin nombre"
 }
 
 const getSubjectName = (id: number | null) => {

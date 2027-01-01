@@ -17,7 +17,7 @@
                 <label>{{ startLabel }}</label>
                 <VueDatePicker v-model="startDate" locale="es" format="yyyy-MM-dd" model-type="yyyy-MM-dd"
                     :teleport="true" class="picker" :enable-time-picker="false" auto-apply
-                    placeholder="yyyy-mm-dd" :disabled="!range" :min-date="minStartDate" :max-date="maxDate"
+                    placeholder="yyyy-mm-dd" :disabled="!range && !free" :min-date="minStartDate" :max-date="maxDate"
                     :start-date="minStartDate" prevent-min-max-navigation
                     :state="startInvalid ? false : undefined" />
             </div>
@@ -26,7 +26,7 @@
                 <label>{{ endLabel }}</label>
                 <VueDatePicker v-model="endDate" locale="es" format="yyyy-MM-dd" model-type="yyyy-MM-dd"
                     :teleport="true" class="picker" :enable-time-picker="false" auto-apply
-                    placeholder="yyyy-mm-dd" :disabled="!range" :min-date="minEndDate" :max-date="maxDate"
+                    placeholder="yyyy-mm-dd" :disabled="!range && !free" :min-date="minEndDate" :max-date="maxDate"
                     :start-date="minEndDate" prevent-min-max-navigation
                     :state="endInvalid ? false : undefined" />
             </div>
@@ -54,12 +54,14 @@ const endDate = defineModel<string>('endDate', { default: '' })
 const props = withDefaults(defineProps<{
     range?: DateRange | null
     loading?: boolean
+    free?: boolean
     emptyText?: string
     startLabel?: string
     endLabel?: string
 }>(), {
     range: null,
     loading: false,
+    free: false,
     emptyText: 'Select an option to see the available date range.',
     startLabel: 'Start Date',
     endLabel: 'End Date',

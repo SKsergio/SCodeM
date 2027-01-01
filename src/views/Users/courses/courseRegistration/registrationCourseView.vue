@@ -10,7 +10,7 @@
             <button @click="returnPage()">Regresar</button>
             <article class="sct_detail">
                 <h2>Total Students: {{ course.totalStudents }}</h2>
-                <h2>year: {{ course.year }}</h2>
+                <h2>year: {{ course.year ?? '—' }}</h2>
             </article>
         </div>
 
@@ -27,7 +27,6 @@
     import HeaderDetailComponent from '@/components/templates/HeaderDetailComponent.vue';
     import { useRegistrationCourses } from '@/composables/useCourseRegistration';
     import Load2Component from '@/components/loaders/Load2Component.vue';
-    import { type AcademicCycleSimpleResponse } from '@/interfaces/AcademicCycle/AcademicCycleInterface';
     import { type CatalogueSimpleResponse } from '@/interfaces/Catalogues/CataloguesInterface';
     import { type TeacherSimpleResponse } from '@/interfaces/Teacher/TeacherInterface';
 
@@ -51,14 +50,21 @@
         id: null as unknown as number,
         name: '',
         code: '',
+        label: null,
+        recoveryPercentage: null,
+        evaluationMode: null,
+        ability: null,
         teacher: null as unknown as TeacherSimpleResponse,
-        academicCycle: null as unknown as AcademicCycleSimpleResponse,
+        academicCycle: null,
+        studyPlanSubject: null,
+        courseType: null as unknown as CatalogueSimpleResponse,
+        parentCourse: null,
         subject: null as unknown as CatalogueSimpleResponse,
         totalStudents: 0,
         availableSlots: 0,
         evaluatedPercentage: 0,
         status: StatusEnum.OPEN,
-        year: 0,
+        year: null,
         valorityUnity: 0,
         startDate: '',
         endDate: '',

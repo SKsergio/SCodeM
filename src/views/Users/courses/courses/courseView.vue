@@ -22,6 +22,7 @@
             @emitido="fetchAll()" 
             :course="requestCourseData"
             :academic-cycle="academicCycleList"
+            :course-types="courseTypeList"
             :teachers="teacherList"
             :subjects="subjectList">
         </ModalCrearEditar>
@@ -32,6 +33,7 @@
     import { onMounted, ref, provide } from 'vue';
     import { useCourse } from '@/composables/useCourse';
     import { useCatalogue } from '@/composables/useCatalogue';
+    import { useCourseType } from '@/composables/useCourseType';
     import { useTeachers } from '@/composables/useTeachers';
     import { useAcademicCycle } from '@/composables/useAcademicCycle';
     import ModalCrearEditar from './components/modalCrearEditar.vue';
@@ -41,6 +43,7 @@
     import { type TeacherSimpleResponse } from '@/interfaces/Teacher/TeacherInterface';
     import { type CatalogueSimpleResponse } from '@/interfaces/Catalogues/CataloguesInterface';
     import { type CourseEditResponse } from '@/interfaces/Course/CourseInterface';
+    import { type CourseTypeResponse } from '@/interfaces/Course/CourseTypeInterface';
     import { type AcademicCycleSimpleResponse } from '@/interfaces/AcademicCycle/AcademicCycleInterface';
     import { StatusEnum } from '@/enum/StatusEnum';
     import { type statusRequest } from '@/interfaces/StatusRequest';
@@ -55,11 +58,13 @@
 
     //servicios para selects
     const academicCycleService = useAcademicCycle();
+    const courseTypeService = useCourseType();
     const tutorsService = useTeachers();
     const subjectsService = useCatalogue<CatalogueSimpleResponse>("subjects");
 
     //selects
     const academicCycleList = ref<AcademicCycleSimpleResponse[]>([]);
+    const courseTypeList = ref<CourseTypeResponse[]>([]);
     const teacherList = ref<TeacherSimpleResponse[]>([]);
     const subjectList = ref<CatalogueSimpleResponse[]>([]);
 
@@ -111,20 +116,22 @@
         }else if(oldStatus == StatusEnum.CLOSED){
             const newStatus = statusIntitial()
             newStatus.newStatus = StatusEnum.OPEN
-            OpenRecordAlert(()=>changeStatus(id, newStatus), "Curso", "El ciclo del curso debe estar abierto para poder reabrirlo.")
+            OpenRecordAlert(()=>changeStatus(id, newStatus), "Curso", "Si el curso pertenece a un ciclo, este debe estar abierto para poder reabrirlo.")
         }
     }
 
     onMounted(async () => {
         try {
             await fetchAll();
-            const [academicCycles, teachers, subjects] = await Promise.all([
+            const [academicCycles, courseTypes, teachers, subjects] = await Promise.all([
                 academicCycleService.getSelects(),
+                courseTypeService.getAllWithRules(),
                 tutorsService.getSelects(),
                 subjectsService.getSelects(),
             ])
 
             academicCycleList.value = academicCycles;
+            courseTypeList.value = courseTypes;
             teacherList.value = teachers;
             subjectList.value = subjects;
 

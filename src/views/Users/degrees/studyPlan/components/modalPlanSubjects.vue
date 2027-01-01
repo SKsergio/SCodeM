@@ -38,24 +38,25 @@
                 <template v-else-if="!editor">
                     <h3 class="section-title section-title--divided">
                         Catálogo de materias
-                        <span class="hint">{{ availableSubjects.length }} disponibles</span>
+                        <span class="hint">{{ catalogCount }}</span>
                     </h3>
 
                     <div class="search_box">
                         <IconSearch class="search_box__icon" />
                         <input v-model.trim="search" type="search" class="input_st" placeholder="Buscar materia..."
-                            aria-label="Buscar materia">
+                            aria-label="Buscar materia" aria-describedby="ps-catalog-hint">
                     </div>
+                    <span id="ps-catalog-hint" class="hint catalog_hint" aria-live="polite">{{ catalogHint }}</span>
 
                     <ul class="subject_list">
-                        <li v-for="subject in filteredSubjects" :key="subject.id">
+                        <li v-for="subject in visibleSubjects" :key="subject.id">
                             <button type="button" class="subject_pick" @click="startCreate(subject)">
                                 <span class="subject_pick__name">{{ subject.name }}</span>
                                 <IconAdd class="subject_pick__icon" />
                             </button>
                         </li>
-                        <li v-if="!filteredSubjects.length" class="ps_empty">
-                            {{ search ? 'Ninguna materia coincide con la búsqueda.' : 'Todas las materias ya están en este grado.' }}
+                        <li v-if="!visibleSubjects.length && !loadingSubjects" class="ps_empty">
+                            {{ searchTerm ? 'Ninguna materia coincide con la búsqueda.' : 'Todas las materias ya están en este grado.' }}
                         </li>
                     </ul>
                 </template>
@@ -240,7 +241,7 @@ const planSubjects = useStudyPlanSubject(200)
 const { records, loading, applyFilters, createRecord, updateRecord, deleteRecord, getOntetoEdit, getSelects } = planSubjects
 const { getSelects: getDegrees } = useDegree()
 const { getSelects: getCourseTypes } = useCourseType()
-const { getSelects: getSubjects } = useCatalogue<CatalogueSimpleResponse>('subjects')
+const { searchRecords: getSubjects } = useCatalogue<CatalogueSimpleResponse>('subjects')
 const { getByStudyPlan, generateStructure } = useAcademicCycle()
 const { getSelects: getCourses } = useCourse()
 const { getSelects: getTeachers } = useTeachers()
@@ -248,7 +249,6 @@ const { getSelects: getTeachers } = useTeachers()
 //DATOS BASE
 const loadingBase = ref(false)
 const degrees = ref<CatalogueSimpleResponse[]>([])
-const subjects = ref<CatalogueSimpleResponse[]>([])
 const courseTypes = ref<CatalogueSimpleResponse[]>([])
 //todas las materias del plan (id de grado y de materia): sirve para contadores y para no repetir
 const planIndex = ref<StudyPlanSubjectSimpleResponse[]>([])
@@ -278,6 +278,8 @@ const resetState = () => {
     planIndex.value = []
     records.value = []
     degreeId.value = null
+    subjects.value = []
+    totalSubjects.value = 0
     search.value = ''
     editor.value = null
     lastSavedId.value = null
@@ -294,15 +296,13 @@ watch(() => props.modelValue, async (isOpen) => {
     try {
         //el nivel educativo solo viene en el DTO de edición del plan
         const planEdit = await getPlanToEdit(props.plan.id)
-        const [degreeList, subjectList, typeList] = await Promise.all([
+        const [degreeList, typeList] = await Promise.all([
             getDegrees(planEdit.educationLevelId),
-            getSubjects(),
             getCourseTypes(),
             refreshIndex(),
             loadCycles(),
         ])
         degrees.value = degreeList
-        subjects.value = subjectList
         courseTypes.value = typeList
 
         const first = degreeList[0]
@@ -331,17 +331,69 @@ const selectDegree = async (id: number) => {
 }
 
 //CATÁLOGO
-const search = ref('')
+const INITIAL_SUBJECTS = 10
+const MIN_SEARCH = 3
 
-//materias que todavía no están en el grado seleccionado (el backend no permite repetirlas)
-const availableSubjects = computed(() => {
-    const used = new Set(planIndex.value.filter(ps => ps.degreeId === degreeId.value).map(ps => ps.subjectId))
-    return subjects.value.filter(s => !used.has(s.id))
+const search = ref('')
+const subjects = ref<CatalogueSimpleResponse[]>([])
+const totalSubjects = ref(0)
+const loadingSubjects = ref(false)
+
+//con menos de 3 caracteres no se busca: se mantiene la lista inicial
+const searchTerm = computed(() => search.value.length >= MIN_SEARCH ? search.value : '')
+
+//materias que ya están en el grado seleccionado (el backend no permite repetirlas)
+const usedSubjects = computed(() =>
+    new Set(planIndex.value.filter(ps => ps.degreeId === degreeId.value).map(ps => ps.subjectId)))
+
+const visibleSubjects = computed(() => {
+    const available = subjects.value.filter(s => !usedSubjects.value.has(s.id))
+    return searchTerm.value ? available : available.slice(0, INITIAL_SUBJECTS)
 })
 
-const filteredSubjects = computed(() => {
-    const term = search.value.toLowerCase()
-    return term ? availableSubjects.value.filter(s => s.name.toLowerCase().includes(term)) : availableSubjects.value
+const availableTotal = computed(() => Math.max(0, totalSubjects.value - usedSubjects.value.size))
+
+const catalogCount = computed(() => {
+    if (loadingSubjects.value) return ''
+    return searchTerm.value ? `${visibleSubjects.value.length} encontradas` : `${availableTotal.value} disponibles`
+})
+
+const catalogHint = computed(() => {
+    if (loadingSubjects.value) return searchTerm.value ? 'Buscando...' : 'Cargando materias...'
+    if (searchTerm.value) return ''
+    if (search.value) return `Escribe al menos ${MIN_SEARCH} caracteres para buscar.`
+    return availableTotal.value > INITIAL_SUBJECTS
+        ? `Se muestran ${visibleSubjects.value.length} de ${availableTotal.value}. Busca para ver las demás.`
+        : ''
+})
+
+let subjectsRequest = 0
+const loadSubjects = async () => {
+    const request = ++subjectsRequest
+    const term = searchTerm.value
+    try {
+        const response = await getSubjects({
+            page: 0,
+            search: term,
+            size: term ? 1000 : INITIAL_SUBJECTS + usedSubjects.value.size,
+        })
+        if (request !== subjectsRequest) return
+        subjects.value = response.content
+        if (!term) totalSubjects.value = response.totalElements
+    } catch (error) {
+        if (request === subjectsRequest) ErrorAlert(error as ApiError)
+    } finally {
+        if (request === subjectsRequest) loadingSubjects.value = false
+    }
+}
+
+let searchTimer: ReturnType<typeof setTimeout> | undefined
+watch([searchTerm, usedSubjects], ([term], [oldTerm]) => {
+    if (!degreeId.value || (term && term === oldTerm)) return
+    clearTimeout(searchTimer)
+    subjectsRequest++   //descarta la respuesta de la búsqueda anterior
+    loadingSubjects.value = true
+    searchTimer = setTimeout(loadSubjects, term ? 300 : 0)
 })
 
 //CONFIGURADOR
@@ -491,13 +543,14 @@ const loadCycles = async () => {
 
 const degreeSubjects = computed(() => planIndex.value.filter(ps => ps.degreeId === degreeId.value))
 
-//el backend no marca los ciclos generados: se sabe porque sus materias ya tienen curso.
-//El nombre del curso siempre es "<materia>-<código del ciclo>"
 const degreeCycles = computed<PlanCycle[]>(() => cycles.value
     .filter(cycle => cycle.degreeName === currentDegreeName.value)
     .map(cycle => {
-        const names = new Set(courses.value.filter(c => c.academicCycleId === cycle.id).map(c => c.name))
-        const generatedSubjects = degreeSubjects.value.filter(s => names.has(`${s.subjectName}-${cycle.code}`)).length
+        const names = courses.value.filter(c => c.academicCycleId === cycle.id).map(c => c.name)
+        const generatedSubjects = degreeSubjects.value.filter(s => {
+            const base = `${s.subjectName}-${cycle.code}`
+            return names.some(name => name === base || name.startsWith(`${base}-`))
+        }).length
         return { ...cycle, generatedSubjects }
     }))
 
@@ -545,6 +598,11 @@ const totalCredits = computed(() => records.value.reduce((sum, r) => sum + (r.cr
 </style>
 
 <style scoped>
+.catalog_hint {
+    min-height: 18px;
+    font-size: 12px;
+}
+
 /* ---------- cabecera ---------- */
 .ps_header {
     display: flex;

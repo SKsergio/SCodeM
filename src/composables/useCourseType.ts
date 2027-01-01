@@ -110,6 +110,17 @@ export function useCourseType() {
         }
     }
 
+    //lista con las reglas de cada tipo (requireCycle, isReinforcement...), que /all no devuelve
+    const getAllWithRules = async (): Promise<CourseTypeResponse[]> => {
+        try {
+            const response = await GetRecords<CourseTypeResponse>(endpoint, { page: 0, size: 1000 });
+            return response.content;
+        } catch (e) {
+            console.error('Error al obtener:', e);
+            throw e;
+        }
+    }
+
     //fetchAll relanza el error; aquí no hay quien lo capture, así que solo se registra
     watch([pagination.page, pagination.size], () => {
         fetchAll().catch(e => console.error(e));
@@ -128,5 +139,6 @@ export function useCourseType() {
         deleteRecord,
         getDetail,
         getSelects,
+        getAllWithRules,
     };
 }

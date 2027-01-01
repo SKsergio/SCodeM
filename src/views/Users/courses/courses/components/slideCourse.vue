@@ -13,6 +13,21 @@
             <section class="table__container">
                 <TableGridComponent :rows="records" :columns="columns" :length="totalElements" :loading="loading">
 
+                    <template #cell-courseTypeName="{ row }">
+                        {{ row.courseTypeName }}
+                        <span v-if="row.recoveryPercentage != null" class="badge badge--warning"
+                            v-tooltip="'Porcentaje de la reposición'">
+                            {{ row.recoveryPercentage }}%
+                        </span>
+                    </template>
+
+                    <template #cell-academicCycleName="{ row }">
+                        <span v-if="row.academicCycleName">{{ row.academicCycleName }}</span>
+                        <span v-else class="badge badge--no">Sin ciclo</span>
+                    </template>
+
+                    <template #cell-year="{ row }">{{ row.year ?? '—' }}</template>
+
                     <template #cell-actions="{ row }">
                         <div class="actions">
 
@@ -105,6 +120,8 @@
         { key: 'id', label: 'ID' },
         { key: 'name', label: 'Course Name' },
         { key: 'code', label: 'Course Code' },
+        { key: 'courseTypeName', label: 'Course Type' },
+        { key: 'academicCycleName', label: 'Academic Cycle' },
         { key: 'teacherName', label: 'Teacher Name' },
         { key: 'subjectName', label: 'Subject Name' },
         // { key: 'totalStudents', label: 'Total Students' }, //de momento no la voy a utilizar

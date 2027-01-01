@@ -8,6 +8,7 @@ import {//importamos las funciones del crud
     GetAllRecords
 } from '@/services/Catalogues/GenericServices';
 import { usePagination } from "./usePagination";
+import { type PaginateResponse } from "@/interfaces/paginateResponse";
 
 
 //interfaces de catalogues
@@ -94,6 +95,11 @@ export function useCatalogue<T>(prefix:string) {
         }
     }
 
+    //consulta puntual: no toca records ni la paginación de la tabla
+    const searchRecords = async (params: Record<string, any>): Promise<PaginateResponse<T>> => {
+        return await GetRecords<T>(endpoint, params);
+    }
+
     //OBTENER PARA SELECTS
     const getSelects = async (): Promise<T[]> => {
         try {
@@ -123,5 +129,6 @@ export function useCatalogue<T>(prefix:string) {
         updateRecord,
         deleteRecord,
         getSelects,
+        searchRecords,
     };
 }

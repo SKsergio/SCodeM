@@ -2,11 +2,6 @@
     <!-- Busca a una persona ya registrada en el colegio (por DUI o correo) para agregarle este perfil
          en lugar de crear otra meentendes -->
     <section class="lookup box_panel panel_col">
-        <div class="lookup__head">
-            <h4 class="lookup__title">¿Ya está registrada en el colegio?</h4>
-            <span class="hint">Si la persona ya es docente, encargado o estudiante, búscala para agregarle este perfil.</span>
-        </div>
-
         <div v-if="selected" class="lookup__selected">
             <div class="lookup__person">
                 <span class="lookup__name">{{ selected.fullName }}</span>
@@ -22,11 +17,10 @@
 
         <template v-else>
             <div class="lookup__form" @keydown.enter.prevent="runSearch">
-                <DuiComponent id="lookup-dui" v-model="dui" label="DUI" />
                 <div class="input__ct">
-                    <label for="lookup-email">Email</label>
-                    <input id="lookup-email" v-model="email" class="input_st" type="email"
-                        placeholder="correo@dominio.com">
+                    <label for="lookup-term">¿Ya está registrada en el colegio?</label>
+                    <input id="lookup-term" v-model="term" class="input_st" type="text" autocomplete="off"
+                        placeholder="Buscar por DUI o correo">
                 </div>
                 <button type="button" class="btn btn-soft-primary lookup__btn" :disabled="!canSearch || loading"
                     @click="runSearch">
@@ -62,14 +56,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import IconSearch from '~icons/ri/search-line';
-import DuiComponent from '@/components/inputs/DuiComponent.vue';
 import { usePeople } from '@/composables/usePeople';
 import { ErrorAlert } from '@/components/alerts/ErrorAlert';
 import { type ApiError } from '@/interfaces/ApiError';
 import { type PersonProfileType, type PersonSearchResponse } from '@/interfaces/InstitutionalPerson';
 
 const props = defineProps<{
-    // perfil que se está dando de alta: una persona que ya lo tiene no se puede elegir
     profile: PersonProfileType,
     selected: PersonSearchResponse | null,
 }>();
@@ -77,6 +69,8 @@ const props = defineProps<{
 const emit = defineEmits<{
     (e: 'select', person: PersonSearchResponse): void
     (e: 'clear'): void
+    // lo buscado, para no tener que volver a escribirlo en el formulario
+    (e: 'not-found', criteria: { dui: string, email: string }): void
 }>();
 
 const PROFILE_LABELS: Record<PersonProfileType, string> = {
@@ -86,10 +80,17 @@ const PROFILE_LABELS: Record<PersonProfileType, string> = {
 };
 
 const { results, loading, searched, search, reset } = usePeople();
-const dui = ref('');
-const email = ref('');
+const term = ref('');
 
-const canSearch = computed(() => dui.value.trim() !== '' || email.value.trim() !== '');
+const criteria = computed(() => {
+    const text = term.value.trim();
+    if (text.includes('@')) return { dui: '', email: text };
+
+    const digits = text.replace(/[\s-]/g, '');
+    return { dui: /^\d{9}$/.test(digits) ? `${digits.slice(0, 8)}-${digits.slice(8)}` : '', email: '' };
+});
+
+const canSearch = computed(() => criteria.value.dui !== '' || criteria.value.email !== '');
 
 const profileId = (person: PersonSearchResponse, type: PersonProfileType): number | null =>
     type === 'teacher' ? person.teacherId : type === 'manager' ? person.managerId : person.studentId;
@@ -101,8 +102,10 @@ const hasProfile = (person: PersonSearchResponse): boolean => profileId(person, 
 
 const runSearch = async () => {
     if (!canSearch.value || loading.value) return;
+    const searchedFor = criteria.value;
     try {
-        await search(dui.value, email.value);
+        await search(searchedFor.dui, searchedFor.email);
+        if (!results.value.length) emit('not-found', searchedFor);
     } catch (e) {
         ErrorAlert(e as ApiError);
     }
@@ -116,10 +119,8 @@ const clearSelection = () => {
     emit('clear');
 };
 
-// el modal la llama al limpiar o cerrar el formulario
 const resetLookup = () => {
-    dui.value = '';
-    email.value = '';
+    term.value = '';
     reset();
 };
 
@@ -128,20 +129,11 @@ defineExpose({ resetLookup });
 
 <style scoped>
 .lookup {
-    margin-bottom: 15px;
+    padding: 14px 20px;
 }
 
-.lookup__head {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.lookup__title {
-    margin: 0;
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--color-text-content);
+.lookup .hint {
+    font-size: 13px;
 }
 
 .lookup__form {

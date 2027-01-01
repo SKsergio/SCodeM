@@ -1,7 +1,7 @@
 import { Gender } from "@/enum/GenderEnum";
 
-export interface InstitutionarPersonInterface{
-    readonly id:number,
+export interface InstitutionarPersonInterface {
+    readonly id: number,
     personId: number,
     address: string,
     phoneNumber: string,
@@ -37,4 +37,13 @@ export interface PersonSearchResponse {
     teacherId: number | null,
     managerId: number | null,
     studentId: number | null,
+}
+
+export interface PersonFormData extends Omit<InstitutionarPersonInterface, 'id' | 'personId'>, PersonProfileRequest {
+    firstName: string,
+    secondName: string,
+    firstLastName: string,
+    secondLastName: string,
+    photo: File | null,
+    dui?: string,
 }
